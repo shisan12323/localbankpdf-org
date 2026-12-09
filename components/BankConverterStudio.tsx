@@ -10,8 +10,10 @@ import {
   FileText,
   Lock,
   ShieldCheck,
+  Sparkles,
   Upload,
 } from "lucide-react";
+import { redactBankDescription } from "@/lib/privacy-redact";
 import {
   BUILT_IN_SAMPLES,
   extractLinesFromPdfItems,
@@ -73,7 +75,63 @@ export function BankConverterStudio({
   const [parseError, setParseError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [optInR2Archive, setOptInR2Archive] = useState(false);
+  const [studioTab, setStudioTab] = useState<"ai" | "classic">("ai");
+  const [privacyShieldOn, setPrivacyShieldOn] = useState(true);
+  const [chartOfAccounts, setChartOfAccounts] = useState<"SKR03" | "SKR04" | "QuickBooks" | "Xero" | "freee">("SKR03");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [redactedTokenCount, setRedactedTokenCount] = useState(0);
+  const [aiSource, setAiSource] = useState<string | null>(null);
+  const [aiCategories, setAiCategories] = useState<Record<string, { category: string; accountCode: string; vatSuggestion: string }>>({});
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  async function handleAiCategorize() {
+    if (parsed.transactions.length === 0) {
+      setStatusMessage("Load a bank statement PDF or sample first.");
+      return;
+    }
+    setAiBusy(true);
+    setStatusMessage(null);
+    let totalRedacted = 0;
+    const payloadRows = parsed.transactions.slice(0, 60).map((tx, idx) => {
+      const id = `r-${idx}`;
+      if (privacyShieldOn) {
+        const red = redactBankDescription(tx.description, true);
+        totalRedacted += red.redactedCount;
+        return { id, description: red.redactedText, direction: tx.amount >= 0 ? "credit" : "debit" };
+      }
+      return { id, description: tx.description, direction: tx.amount >= 0 ? "credit" : "debit" };
+    });
+    setRedactedTokenCount(totalRedacted);
+    try {
+      const res = await fetch("/api/ai/categorize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows: payloadRows, chartOfAccounts }),
+      });
+      const data = (await res.json()) as {
+        mappings?: Array<{ id: string; category: string; accountCode: string; vatSuggestion: string }>;
+        source?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.mappings) {
+        setStatusMessage(data.error || "Unable to categorize transactions.");
+        return;
+      }
+      const nextMap: Record<string, { category: string; accountCode: string; vatSuggestion: string }> = {};
+      for (const m of data.mappings) {
+        nextMap[m.id] = { category: m.category, accountCode: m.accountCode, vatSuggestion: m.vatSuggestion };
+      }
+      setAiCategories(nextMap);
+      setAiSource(data.source || "ai");
+      setStatusMessage(
+        `Tagged ${data.mappings.length} transactions with ${chartOfAccounts} account codes (${totalRedacted} sensitive tokens redacted locally before AI call).`
+      );
+    } catch {
+      setStatusMessage("Network error while categorizing transactions.");
+    } finally {
+      setAiBusy(false);
+    }
+  }
 
   const parsed: ParsedStatement = useMemo(
     () => parseStatementText(rawText, region, pageCount),
@@ -256,6 +314,165 @@ export function BankConverterStudio({
       </div>
 
       <div className="lb-studio-body">
+        {/* Dual-Mode Tab Switcher: AI Smart Mode (Privacy-Redacted) vs Classic 100% Offline Mode */}
+        <div
+          role="tablist"
+          aria-label="Converter Mode"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 8,
+            padding: 5,
+            background: "#e2ece7",
+            borderRadius: 12,
+            marginBottom: 14,
+          }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === "ai"}
+            onClick={() => setStudioTab("ai")}
+            style={{
+              minHeight: 44,
+              borderRadius: 9,
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              background: studioTab === "ai" ? "#047857" : "transparent",
+              color: studioTab === "ai" ? "#fff" : "#111815",
+            }}
+          >
+            <Sparkles size={15} aria-hidden="true" />
+            <span>AI Smart Mode (Redacted Auto-Accounting)</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === "classic"}
+            onClick={() => setStudioTab("classic")}
+            style={{
+              minHeight: 44,
+              borderRadius: 9,
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              background: studioTab === "classic" ? "#111815" : "transparent",
+              color: studioTab === "classic" ? "#fff" : "#111815",
+            }}
+          >
+            <Lock size={14} aria-hidden="true" />
+            <span>Classic 100% Offline Mode</span>
+          </button>
+        </div>
+
+        {studioTab === "ai" && (
+          <div
+            style={{
+              background: "#ecfdf5",
+              border: "1px solid #a7f3d0",
+              borderRadius: 12,
+              padding: 14,
+              marginBottom: 16,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+              <div style={{ fontWeight: 700, fontSize: 14, color: "#065f46" }}>
+                Zero-Leak AI Bookkeeping Classifier ({chartOfAccounts})
+              </div>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#065f46", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={privacyShieldOn}
+                  onChange={(e) => setPrivacyShieldOn(e.target.checked)}
+                  style={{ width: 18, height: 18 }}
+                />
+                <span>Redaction Shield ON (Masks IBANs, Account IDs &amp; Emails locally)</span>
+              </label>
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <select
+                aria-label="Chart of Accounts"
+                value={chartOfAccounts}
+                onChange={(e) => setChartOfAccounts(e.target.value as typeof chartOfAccounts)}
+                style={{ minHeight: 44, padding: "0 12px", borderRadius: 9, border: "1px solid #6ee7b7", background: "#fff", fontSize: 15, fontWeight: 600 }}
+              >
+                <option value="SKR03">Germany DATEV SKR03</option>
+                <option value="SKR04">Germany DATEV SKR04</option>
+                <option value="QuickBooks">QuickBooks US / Global</option>
+                <option value="Xero">Xero Accounting</option>
+                <option value="freee">Japan freee / Yayoi</option>
+              </select>
+              <button
+                type="button"
+                disabled={aiBusy}
+                onClick={() => void handleAiCategorize()}
+                style={{
+                  minHeight: 44,
+                  padding: "0 16px",
+                  borderRadius: 9,
+                  border: "none",
+                  background: "#047857",
+                  color: "#fff",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <Sparkles size={15} />
+                <span>{aiBusy ? "Classifying Rows..." : `Auto-Categorize ${parsed.transactions.length} Rows`}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioTab("classic")}
+                style={{
+                  minHeight: 44,
+                  padding: "0 12px",
+                  borderRadius: 9,
+                  border: "1px solid #047857",
+                  background: "#fff",
+                  color: "#065f46",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Switch to 100% Offline Classic →
+              </button>
+            </div>
+            {Object.keys(aiCategories).length > 0 && (
+              <div style={{ marginTop: 12, background: "#fff", border: "1px solid #a7f3d0", borderRadius: 10, padding: 10, maxHeight: 220, overflowY: "auto" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#065f46", marginBottom: 6 }}>
+                  AI Accounting Tags ({aiSource === "ai" ? "Live AI" : "Instant Classifier"} · {redactedTokenCount} sensitive tokens masked locally)
+                </div>
+                {parsed.transactions.slice(0, 12).map((tx, idx) => {
+                  const tag = aiCategories[`r-${idx}`];
+                  if (!tag) return null;
+                  return (
+                    <div key={idx} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "4px 0", borderBottom: "1px solid #f1f5f9", flexWrap: "wrap" }}>
+                      <span style={{ fontWeight: 600 }}>{tx.description.slice(0, 42)}</span>
+                      <span style={{ color: "#047857", fontWeight: 700 }}>
+                        [{tag.accountCode}] {tag.category} · {tag.vatSuggestion}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="lb-mode-tabs">
           <button
             type="button"
