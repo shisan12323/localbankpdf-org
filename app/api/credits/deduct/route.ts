@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, syncFallbackSessionCredits } from "@/lib/auth";
+import { createGuestUser, getCurrentUser, syncFallbackSessionCredits } from "@/lib/auth";
 import { deductCredits } from "@/lib/credits";
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
+    let user = await getCurrentUser();
     if (!user) {
-      return NextResponse.json({ ok: false, error: "Sign in or start a guest vault first." }, { status: 401 });
+      user = await createGuestUser();
     }
     const body = (await request.json()) as {
       pages?: number;
@@ -27,7 +27,11 @@ export async function POST(request: Request) {
       );
     }
     await syncFallbackSessionCredits(user, result.balanceAfter);
-    return NextResponse.json({ ok: true, balanceAfter: result.balanceAfter });
+    return NextResponse.json({
+      ok: true,
+      balanceAfter: result.balanceAfter,
+      user: { ...user, credits: result.balanceAfter },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Credit deduction failed.";
     return NextResponse.json({ ok: false, error: message }, { status: 400 });

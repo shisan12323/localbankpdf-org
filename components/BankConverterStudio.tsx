@@ -244,6 +244,7 @@ export function BankConverterStudio({
         );
         return;
       }
+      window.dispatchEvent(new Event("lb-auth-updated"));
       creditsUsed = parsed.pageCount;
     }
 

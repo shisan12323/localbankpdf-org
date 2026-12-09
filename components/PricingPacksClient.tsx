@@ -28,6 +28,7 @@ export function PricingPacksClient() {
         setFeedback({ type: "err", text: data.error || "Unable to initiate checkout." });
         return;
       }
+      window.dispatchEvent(new Event("lb-auth-updated"));
       if (data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
         return;

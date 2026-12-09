@@ -29,16 +29,21 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
 
   useEffect(() => {
     let mounted = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { user?: HeaderUser | null } | null) => {
-        if (mounted && data?.user) {
-          setUser(data.user);
-        }
-      })
-      .catch(() => {});
+    const loadMe = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { user?: HeaderUser | null } | null) => {
+          if (mounted && data?.user) {
+            setUser(data.user);
+          }
+        })
+        .catch(() => {});
+    };
+    loadMe();
+    window.addEventListener("lb-auth-updated", loadMe);
     return () => {
       mounted = false;
+      window.removeEventListener("lb-auth-updated", loadMe);
     };
   }, []);
 
