@@ -321,11 +321,12 @@ export function BankConverterStudio({
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 8,
-            padding: 5,
-            background: "#e2ece7",
-            borderRadius: 12,
-            marginBottom: 14,
+            gap: 4,
+            padding: 4,
+            background: "#eef3f0",
+            border: "1px solid #dce5e0",
+            borderRadius: 11,
+            marginBottom: 6,
           }}
         >
           <button
@@ -334,21 +335,23 @@ export function BankConverterStudio({
             aria-selected={studioTab === "ai"}
             onClick={() => setStudioTab("ai")}
             style={{
-              minHeight: 44,
-              borderRadius: 9,
-              border: "none",
+              minHeight: 40,
+              borderRadius: 8,
+              border: studioTab === "ai" ? "1px solid rgba(9,17,14,0.08)" : "1px solid transparent",
               cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
+              fontWeight: 600,
+              fontSize: 13.5,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 6,
-              background: studioTab === "ai" ? "#047857" : "transparent",
-              color: studioTab === "ai" ? "#fff" : "#111815",
+              gap: 7,
+              background: studioTab === "ai" ? "#ffffff" : "transparent",
+              color: studioTab === "ai" ? "#09110e" : "#46544e",
+              boxShadow: studioTab === "ai" ? "0 1px 3px rgba(9,17,14,0.08)" : "none",
+              transition: "all 0.15s ease",
             }}
           >
-            <Sparkles size={15} aria-hidden="true" />
+            <Sparkles size={15} aria-hidden="true" style={{ color: studioTab === "ai" ? "#047857" : "currentColor" }} />
             <span>AI Smart Mode (Redacted Auto-Accounting)</span>
           </button>
           <button
@@ -357,21 +360,23 @@ export function BankConverterStudio({
             aria-selected={studioTab === "classic"}
             onClick={() => setStudioTab("classic")}
             style={{
-              minHeight: 44,
-              borderRadius: 9,
-              border: "none",
+              minHeight: 40,
+              borderRadius: 8,
+              border: studioTab === "classic" ? "1px solid rgba(9,17,14,0.08)" : "1px solid transparent",
               cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 14,
+              fontWeight: 600,
+              fontSize: 13.5,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 6,
-              background: studioTab === "classic" ? "#111815" : "transparent",
-              color: studioTab === "classic" ? "#fff" : "#111815",
+              gap: 7,
+              background: studioTab === "classic" ? "#ffffff" : "transparent",
+              color: studioTab === "classic" ? "#09110e" : "#46544e",
+              boxShadow: studioTab === "classic" ? "0 1px 3px rgba(9,17,14,0.08)" : "none",
+              transition: "all 0.15s ease",
             }}
           >
-            <Lock size={14} aria-hidden="true" />
+            <Lock size={14} aria-hidden="true" style={{ color: studioTab === "classic" ? "#047857" : "currentColor" }} />
             <span>Classic 100% Offline Mode</span>
           </button>
         </div>

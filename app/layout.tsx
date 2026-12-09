@@ -1,9 +1,31 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { GoogleTranslateDomGuard } from "@/components/GoogleTranslateDomGuard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SITE_CONFIG } from "@/lib/site-config";
+
+const lbDisplay = Manrope({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-lb-display",
+  display: "swap",
+});
+
+const lbSans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-lb-sans",
+  display: "swap",
+});
+
+const lbMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-lb-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.baseUrl),
@@ -26,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${lbDisplay.variable} ${lbSans.variable} ${lbMono.variable}`}>
       <body>
         <GoogleTranslateDomGuard />
         <SiteHeader />

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ShieldCheck, Wallet } from "lucide-react";
+import { ChevronDown, ShieldCheck, Wallet } from "lucide-react";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/i18n";
 
 interface HeaderUser {
@@ -43,27 +43,12 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
           <details style={{ position: "relative" }}>
             <summary
               className="lb-nav-link"
-              style={{ listStyle: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+              style={{ listStyle: "none" }}
             >
-              <span>Bank Formats ▾</span>
+              <span>Bank Formats</span>
+              <ChevronDown size={14} aria-hidden="true" />
             </summary>
-            <div
-              style={{
-                position: "absolute",
-                top: "100%",
-                left: 0,
-                marginTop: 8,
-                minWidth: 280,
-                background: "#ffffff",
-                border: "1px solid #cbd5e1",
-                borderRadius: 12,
-                padding: 8,
-                boxShadow: "0 14px 36px rgba(17,24,21,0.16)",
-                zIndex: 60,
-                display: "grid",
-                gap: 2,
-              }}
-            >
+            <div className="lb-dropdown-panel">
               {[
                 ["/converters/bank-statement-pdf-to-excel", "Bank Statement PDF to Excel"],
                 ["/converters/pdf-to-datev-extf-converter", "PDF to DATEV EXTF (Germany)"],
@@ -77,15 +62,7 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
                 <Link
                   key={href}
                   href={href}
-                  style={{
-                    display: "block",
-                    padding: "9px 10px",
-                    borderRadius: 8,
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    color: "#111815",
-                    textDecoration: "none",
-                  }}
+                  className="lb-dropdown-item"
                 >
                   <span>{label}</span>
                 </Link>

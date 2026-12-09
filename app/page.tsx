@@ -56,38 +56,61 @@ export default function HomePage() {
   };
 
   return (
-    <div className="lb-container">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="lb-hero">
-        <div className="lb-eyebrow">
-          <ShieldCheck size={15} />
-          <span>{copy.eyebrow}</span>
+      <div className="lb-hero-band">
+        <div className="lb-container">
+          <section className="lb-hero">
+            <div className="lb-eyebrow">
+              <ShieldCheck size={14} />
+              <span>{copy.eyebrow}</span>
+            </div>
+            <h1 className="lb-h1">{copy.h1}</h1>
+            <p className="lb-lead">{copy.subtitle}</p>
+            <div className="lb-telemetry-bar" aria-label="Zero-Upload Security Architecture">
+              <div className="lb-telemetry-item">
+                <span className="lb-telemetry-k">Data Residency</span>
+                <span className="lb-telemetry-v">0 Bytes Uploaded · Local Tab RAM</span>
+              </div>
+              <div className="lb-telemetry-item">
+                <span className="lb-telemetry-k">Audit Math</span>
+                <span className="lb-telemetry-v">Automated Running-Balance Check</span>
+              </div>
+              <div className="lb-telemetry-item">
+                <span className="lb-telemetry-k">Accounting Exports</span>
+                <span className="lb-telemetry-v">DATEV · MT940 · FEC · freee · QBO</span>
+              </div>
+              <div className="lb-telemetry-item">
+                <span className="lb-telemetry-k">Compliance</span>
+                <span className="lb-telemetry-v">DSGVO Art. 25 Privacy-by-Design</span>
+              </div>
+            </div>
+            <BankConverterStudio
+              presetSlug="bank-statement-pdf-to-excel"
+              initialRegion="auto"
+              initialFormat="xlsx"
+              labels={{
+                zeroUploadBadge: copy.zeroUploadBadge,
+                dropzoneTitle: copy.dropzoneTitle,
+                dropzoneHint: copy.dropzoneHint,
+                uploadTabLabel: copy.uploadTabLabel,
+                pasteTabLabel: copy.pasteTabLabel,
+                sampleHeading: copy.sampleHeading,
+                reconciledLabel: copy.reconciledLabel,
+                discrepancyLabel: copy.discrepancyLabel,
+                exportButton: copy.exportButton,
+                freeTierNote: copy.freeTierNote,
+              }}
+            />
+          </section>
         </div>
-        <h1 className="lb-h1">{copy.h1}</h1>
-        <p className="lb-lead">{copy.subtitle}</p>
-        <BankConverterStudio
-          presetSlug="bank-statement-pdf-to-excel"
-          initialRegion="auto"
-          initialFormat="xlsx"
-          labels={{
-            zeroUploadBadge: copy.zeroUploadBadge,
-            dropzoneTitle: copy.dropzoneTitle,
-            dropzoneHint: copy.dropzoneHint,
-            uploadTabLabel: copy.uploadTabLabel,
-            pasteTabLabel: copy.pasteTabLabel,
-            sampleHeading: copy.sampleHeading,
-            reconciledLabel: copy.reconciledLabel,
-            discrepancyLabel: copy.discrepancyLabel,
-            exportButton: copy.exportButton,
-            freeTierNote: copy.freeTierNote,
-          }}
-        />
-      </section>
+      </div>
 
+      <div className="lb-container">
       <figure className="lb-visual-frame">
         <img
           src="/og/home.png"
@@ -112,6 +135,7 @@ export default function HomePage() {
       </section>
 
       <section id="converters" className="lb-section">
+        <span className="lb-eyebrow-label">Regional Accounting Directory</span>
         <h2 className="lb-section-title">28 Bank &amp; Accounting Format Converters</h2>
         <p className="lb-lead" style={{ marginBottom: 22 }}>
           Select a bank or accounting preset below to launch the local workbench with regional decimal rules, date formats, and accounting headers pre-configured.
@@ -141,6 +165,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
