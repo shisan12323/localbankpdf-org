@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="lbVaultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#065f46" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#lbVaultGrad)" />
+  <rect x="13" y="14" width="38" height="36" rx="6" fill="none" stroke="#f4f7f5" stroke-width="2.5" />
+  <line x1="13" y1="24" x2="51" y2="24" stroke="#f4f7f5" stroke-width="2" />
+  <line x1="25" y1="24" x2="25" y2="50" stroke="#f4f7f5" stroke-width="2" />
+  <circle cx="38" cy="37" r="7" fill="#d97706" />
+  <path d="M35 37 L37.3 39.4 L41.5 34.8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
