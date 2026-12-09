@@ -89,15 +89,35 @@ async function signPayload(payloadB64: string): Promise<string> {
   return bytesToHex(new Uint8Array(sig));
 }
 
-export async function createSessionToken(userId: string): Promise<string> {
+export interface SessionTokenPayload {
+  uid: string;
+  exp: number;
+  em?: string | null;
+  dn?: string;
+  g?: boolean;
+  cr?: number;
+}
+
+export async function createSessionToken(
+  userId: string,
+  meta?: { email?: string | null; displayName?: string; isGuest?: boolean; credits?: number }
+): Promise<string> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = JSON.stringify({ uid: userId, exp, jti: randomHex(8) });
+  const payload = JSON.stringify({
+    uid: userId,
+    exp,
+    jti: randomHex(8),
+    em: meta?.email ?? undefined,
+    dn: meta?.displayName,
+    g: meta?.isGuest,
+    cr: typeof meta?.credits === "number" ? meta.credits : undefined,
+  });
   const b64 = Buffer.from(payload, "utf8").toString("base64url");
   const sig = await signPayload(b64);
   return `${b64}.${sig}`;
 }
 
-export async function verifySessionToken(token: string): Promise<{ uid: string; exp: number } | null> {
+export async function verifySessionToken(token: string): Promise<SessionTokenPayload | null> {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [b64, sig] = parts;
@@ -112,17 +132,31 @@ export async function verifySessionToken(token: string): Promise<{ uid: string; 
     const parsed = JSON.parse(Buffer.from(b64, "base64url").toString("utf8")) as {
       uid?: string;
       exp?: number;
+      em?: string | null;
+      dn?: string;
+      g?: boolean;
+      cr?: number;
     };
     if (!parsed.uid || !parsed.exp) return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return { uid: parsed.uid, exp: parsed.exp };
+    return {
+      uid: parsed.uid,
+      exp: parsed.exp,
+      em: parsed.em,
+      dn: parsed.dn,
+      g: parsed.g,
+      cr: typeof parsed.cr === "number" ? parsed.cr : undefined,
+    };
   } catch {
     return null;
   }
 }
 
-export async function setSessionCookie(userId: string): Promise<void> {
-  const token = await createSessionToken(userId);
+export async function setSessionCookie(
+  userId: string,
+  meta?: { email?: string | null; displayName?: string; isGuest?: boolean; credits?: number }
+): Promise<void> {
+  const token = await createSessionToken(userId, meta);
   const jar = await cookies();
   jar.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
@@ -175,7 +209,44 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!token) return null;
   const verified = await verifySessionToken(token);
   if (!verified) return null;
-  return getUserById(verified.uid);
+
+  const db = await getD1();
+  if (db) {
+    return getUserById(verified.uid);
+  }
+
+  // Stateless cross-isolate fallback when Cloudflare D1 is not bound yet
+  const mem = getMemoryFallback();
+  let row = mem.users.get(verified.uid);
+  const tokenCredits = typeof verified.cr === "number" ? verified.cr : SITE_CONFIG.welcomeCredits;
+  if (!row) {
+    const now = new Date().toISOString();
+    row = {
+      id: verified.uid,
+      email: verified.em ?? null,
+      password_hash: null,
+      password_salt: null,
+      display_name: verified.dn || `Guest Vault #${verified.uid.slice(-4).toUpperCase()}`,
+      is_guest: verified.g === false ? 0 : 1,
+      credits: tokenCredits,
+      created_at: now,
+    };
+    mem.users.set(row.id, row);
+  } else if (typeof verified.cr === "number" && row.credits !== verified.cr) {
+    row.credits = verified.cr;
+  }
+  return rowToSessionUser(row);
+}
+
+export async function syncFallbackSessionCredits(user: SessionUser, newCredits: number): Promise<void> {
+  const db = await getD1();
+  if (db) return;
+  await setSessionCookie(user.id, {
+    email: user.email,
+    displayName: user.displayName,
+    isGuest: user.isGuest,
+    credits: newCredits,
+  });
 }
 
 export async function registerUser(emailRaw: string, password: string, displayName?: string): Promise<SessionUser> {
@@ -233,7 +304,7 @@ export async function registerUser(emailRaw: string, password: string, displayNa
     });
   }
 
-  await setSessionCookie(id);
+  await setSessionCookie(id, { email, displayName: name, isGuest: false, credits: welcomeCredits });
   return {
     id,
     email,
@@ -274,7 +345,12 @@ export async function loginUser(emailRaw: string, password: string): Promise<Ses
     throw new Error("Invalid email or password.");
   }
 
-  await setSessionCookie(record.id);
+  await setSessionCookie(record.id, {
+    email: record.email,
+    displayName: record.display_name,
+    isGuest: record.is_guest === 1,
+    credits: Number(record.credits ?? 0),
+  });
   return rowToSessionUser(record);
 }
 
@@ -311,7 +387,7 @@ export async function createGuestUser(): Promise<SessionUser> {
     });
   }
 
-  await setSessionCookie(id);
+  await setSessionCookie(id, { email: null, displayName: name, isGuest: true, credits: welcomeCredits });
   return {
     id,
     email: null,
