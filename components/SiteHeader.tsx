@@ -40,17 +40,66 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
         </Link>
 
         <nav className="lb-nav" aria-label="Primary navigation">
-          <Link href="/#converters" className="lb-nav-link">
-            Converters
-          </Link>
+          <details style={{ position: "relative" }}>
+            <summary
+              className="lb-nav-link"
+              style={{ listStyle: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+            >
+              <span>Bank Formats ▾</span>
+            </summary>
+            <div
+              style={{
+                position: "absolute",
+                top: "100%",
+                left: 0,
+                marginTop: 8,
+                minWidth: 280,
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: 12,
+                padding: 8,
+                boxShadow: "0 14px 36px rgba(17,24,21,0.16)",
+                zIndex: 60,
+                display: "grid",
+                gap: 2,
+              }}
+            >
+              {[
+                ["/converters/bank-statement-pdf-to-excel", "Bank Statement PDF to Excel"],
+                ["/converters/pdf-to-datev-extf-converter", "PDF to DATEV EXTF (Germany)"],
+                ["/converters/pdf-to-mt940-sta-converter", "PDF to MT940 (.sta) SWIFT"],
+                ["/converters/pdf-to-french-fec-converter", "PDF to French FEC Accounting"],
+                ["/converters/pdf-to-freee-yayoi-csv", "PDF to Japan freee & Yayoi CSV"],
+                ["/converters/pdf-to-ofx-brazil-converter", "PDF to OFX (Brazil / Global)"],
+                ["/converters/sparkasse-kontoauszug-pdf-to-datev", "Sparkasse Kontoauszug to DATEV"],
+                ["/converters/chase-bank-statement-pdf-to-excel", "Chase Statement PDF to Excel"],
+              ].map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  style={{
+                    display: "block",
+                    padding: "9px 10px",
+                    borderRadius: 8,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: "#111815",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </details>
           <Link href="/pricing" className="lb-nav-link">
-            Credit Packs
+            <span>Credit Packs</span>
           </Link>
           <Link href="/library" className="lb-nav-link">
-            Vault Library
+            <span>Vault Library</span>
           </Link>
           <Link href="/about" className="lb-nav-link">
-            Security
+            <span>Security</span>
           </Link>
         </nav>
 
