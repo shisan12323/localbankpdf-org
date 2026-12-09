@@ -135,7 +135,7 @@ export function AuthClient() {
         </div>
         <p>
           Need to convert statements right now without sharing an email address? Launch an
-          instant cookie-bound Guest Vault with <strong>10 welcome page credits</strong>.
+          instant cookie-bound Guest Vault with <strong>2 free trial page credits</strong>.
         </p>
         <p>
           All PDF parsing still runs 100% locally in your browser. Credits only track full-length

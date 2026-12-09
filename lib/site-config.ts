@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   contactEmail: "support@localbankpdf.org",
   siteKey: "localbankpdf",
   freeRowLimit: 15,
-  welcomeCredits: 10,
+  welcomeCredits: 2,
 } as const;
 
 export interface CreditPack {

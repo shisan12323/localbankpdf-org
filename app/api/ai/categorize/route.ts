@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkApiRateLimit, rateLimitErrorResponse } from "@/lib/anti-abuse";
 
 type ChartOfAccounts = "SKR03" | "SKR04" | "QuickBooks" | "Xero" | "freee";
 
@@ -72,6 +73,15 @@ function deterministicClassify(row: InputRow, coa: ChartOfAccounts): RowMapping 
 
 export async function POST(request: Request) {
   try {
+    const burst = await checkApiRateLimit(request, { scope: "ai_cat_min", limit: 6, windowSec: 60 });
+    if (!burst.allowed) {
+      return rateLimitErrorResponse(burst, "Too many AI categorization requests. Please wait a moment and try again.");
+    }
+    const daily = await checkApiRateLimit(request, { scope: "ai_cat_day", limit: 20, windowSec: 86400 });
+    if (!daily.allowed) {
+      return rateLimitErrorResponse(daily, "Daily AI categorization limit reached. Classic Local Parser remains unlimited.");
+    }
+
     const body = (await request.json().catch(() => ({}))) as {
       rows?: InputRow[];
       chartOfAccounts?: ChartOfAccounts;

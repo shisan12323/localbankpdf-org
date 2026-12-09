@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { getCfEnv, getD1, getMemoryFallback, type MemoryUser } from "@/lib/d1";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { evaluateFreeTrialGrant, recordTrialSignalAndSealDevice } from "@/lib/anti-abuse";
 
 export const SESSION_COOKIE_NAME = "lb_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -218,7 +219,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   // Stateless cross-isolate fallback when Cloudflare D1 is not bound yet
   const mem = getMemoryFallback();
   let row = mem.users.get(verified.uid);
-  const tokenCredits = typeof verified.cr === "number" ? verified.cr : SITE_CONFIG.welcomeCredits;
+  const tokenCredits = typeof verified.cr === "number" ? verified.cr : 0;
   if (!row) {
     const now = new Date().toISOString();
     row = {
@@ -249,7 +250,12 @@ export async function syncFallbackSessionCredits(user: SessionUser, newCredits: 
   });
 }
 
-export async function registerUser(emailRaw: string, password: string, displayName?: string): Promise<SessionUser> {
+export async function registerUser(
+  emailRaw: string,
+  password: string,
+  displayName?: string,
+  request?: Request
+): Promise<SessionUser> {
   const email = emailRaw.trim().toLowerCase();
   if (!email || !email.includes("@")) {
     throw new Error("Please enter a valid email address.");
@@ -262,7 +268,8 @@ export async function registerUser(emailRaw: string, password: string, displayNa
   const { hash, salt } = await hashPassword(password);
   const name = (displayName || email.split("@")[0] || "Vault Member").slice(0, 64);
   const now = new Date().toISOString();
-  const welcomeCredits = SITE_CONFIG.welcomeCredits;
+  const decision = await evaluateFreeTrialGrant({ request, email });
+  const initialCredits = decision.grantCredits;
 
   const db = await getD1();
   if (db) {
@@ -277,14 +284,16 @@ export async function registerUser(emailRaw: string, password: string, displayNa
       .prepare(
         "INSERT INTO users (id, email, password_hash, password_salt, display_name, is_guest, credits, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)"
       )
-      .bind(id, email, hash, salt, name, welcomeCredits, now, now)
+      .bind(id, email, hash, salt, name, initialCredits, now, now)
       .run();
-    await db
-      .prepare(
-        "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-      )
-      .bind(`led_${randomHex(8)}`, id, welcomeCredits, welcomeCredits, "welcome_bonus", now)
-      .run();
+    if (initialCredits > 0) {
+      await db
+        .prepare(
+          "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+        )
+        .bind(`led_${randomHex(8)}`, id, initialCredits, initialCredits, "welcome_bonus", now)
+        .run();
+    }
   } else {
     const mem = getMemoryFallback();
     for (const u of mem.users.values()) {
@@ -299,18 +308,19 @@ export async function registerUser(emailRaw: string, password: string, displayNa
       password_salt: salt,
       display_name: name,
       is_guest: 0,
-      credits: welcomeCredits,
+      credits: initialCredits,
       created_at: now,
     });
   }
 
-  await setSessionCookie(id, { email, displayName: name, isGuest: false, credits: welcomeCredits });
+  await recordTrialSignalAndSealDevice(id, decision);
+  await setSessionCookie(id, { email, displayName: name, isGuest: false, credits: initialCredits });
   return {
     id,
     email,
     displayName: name,
     isGuest: false,
-    credits: welcomeCredits,
+    credits: initialCredits,
     createdAt: now,
   };
 }
@@ -354,11 +364,12 @@ export async function loginUser(emailRaw: string, password: string): Promise<Ses
   return rowToSessionUser(record);
 }
 
-export async function createGuestUser(): Promise<SessionUser> {
+export async function createGuestUser(request?: Request): Promise<SessionUser> {
   const id = `gst_${randomHex(10)}`;
   const name = `Guest Vault #${id.slice(-4).toUpperCase()}`;
   const now = new Date().toISOString();
-  const welcomeCredits = SITE_CONFIG.welcomeCredits;
+  const decision = await evaluateFreeTrialGrant({ request, email: null });
+  const initialCredits = decision.grantCredits;
 
   const db = await getD1();
   if (db) {
@@ -366,14 +377,16 @@ export async function createGuestUser(): Promise<SessionUser> {
       .prepare(
         "INSERT INTO users (id, email, password_hash, password_salt, display_name, is_guest, credits, created_at, updated_at) VALUES (?, NULL, NULL, NULL, ?, 1, ?, ?, ?)"
       )
-      .bind(id, name, welcomeCredits, now, now)
+      .bind(id, name, initialCredits, now, now)
       .run();
-    await db
-      .prepare(
-        "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-      )
-      .bind(`led_${randomHex(8)}`, id, welcomeCredits, welcomeCredits, "guest_welcome_bonus", now)
-      .run();
+    if (initialCredits > 0) {
+      await db
+        .prepare(
+          "INSERT INTO credit_ledger (id, user_id, delta, balance_after, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+        )
+        .bind(`led_${randomHex(8)}`, id, initialCredits, initialCredits, "guest_welcome_bonus", now)
+        .run();
+    }
   } else {
     getMemoryFallback().users.set(id, {
       id,
@@ -382,18 +395,19 @@ export async function createGuestUser(): Promise<SessionUser> {
       password_salt: null,
       display_name: name,
       is_guest: 1,
-      credits: welcomeCredits,
+      credits: initialCredits,
       created_at: now,
     });
   }
 
-  await setSessionCookie(id, { email: null, displayName: name, isGuest: true, credits: welcomeCredits });
+  await recordTrialSignalAndSealDevice(id, decision);
+  await setSessionCookie(id, { email: null, displayName: name, isGuest: true, credits: initialCredits });
   return {
     id,
     email: null,
     displayName: name,
     isGuest: true,
-    credits: welcomeCredits,
+    credits: initialCredits,
     createdAt: now,
   };
 }

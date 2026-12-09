@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     let user = await getCurrentUser();
     if (!user) {
-      user = await createGuestUser();
+      user = await createGuestUser(request);
     }
     const body = (await request.json()) as {
       pages?: number;
