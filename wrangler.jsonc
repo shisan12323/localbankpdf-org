@@ -30,7 +30,9 @@
     "ANYWAY_ORG_ID": "ORG26ZTHH6U5EANHW",
     "ANYWAY_MERCHANT_API_BASE_URL": "https://merchant-api-prod.anyway.sh",
     "ANYWAY_WEBHOOK_SIGNING_KEY_URL": "https://api.anyway.sh/v1/webhooks/signing-key",
-    "ANYWAY_PRODUCT_MAP": "{\"starter_50\":{\"productId\":\"PRD26O99X9O8AEWYE\",\"pricingId\":\"PRC26S9YX01SLGD03\"},\"bookkeeper_200\":{\"productId\":\"PRD26IJ7T5YQDCX9S\",\"pricingId\":\"PRC262XY6F8JJECXO\"},\"cpa_750\":{\"productId\":\"PRD26KM872Q6SRSVY\",\"pricingId\":\"PRC26553RUVTCOQ8Q\"}}"
+    "ANYWAY_PRODUCT_MAP": "{\"starter_50\":{\"productId\":\"PRD26O99X9O8AEWYE\",\"pricingId\":\"PRC26S9YX01SLGD03\"},\"bookkeeper_200\":{\"productId\":\"PRD26IJ7T5YQDCX9S\",\"pricingId\":\"PRC262XY6F8JJECXO\"},\"cpa_750\":{\"productId\":\"PRD26KM872Q6SRSVY\",\"pricingId\":\"PRC26553RUVTCOQ8Q\"}}",
+    "SUPABASE_URL": "https://wlqbwgthfvupuhzbvhrl.supabase.co",
+    "SUPABASE_SCHEMA": "localbankpdf"
   },
   "observability": {
     "enabled": true
