@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const corePages: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: LAST_MOD, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${base}/converters`, lastModified: LAST_MOD, changeFrequency: "weekly", priority: 0.95 },
     ...NON_DEFAULT_LOCALES.map((loc) => ({
       url: `${base}/${loc}`,
       lastModified: LAST_MOD,
