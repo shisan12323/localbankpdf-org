@@ -351,8 +351,8 @@ export function BankConverterStudio({
               transition: "all 0.15s ease",
             }}
           >
-            <Sparkles size={15} aria-hidden="true" style={{ color: studioTab === "ai" ? "#047857" : "currentColor" }} />
-            <span>AI Smart Mode (Redacted Auto-Accounting)</span>
+            <Sparkles size={15} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#047857" : "currentColor" }} />
+            <span style={{ whiteSpace: "nowrap" }}>AI Smart Mode</span>
           </button>
           <button
             type="button"
@@ -369,15 +369,15 @@ export function BankConverterStudio({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 7,
+              gap: 6,
               background: studioTab === "classic" ? "#ffffff" : "transparent",
               color: studioTab === "classic" ? "#09110e" : "#46544e",
               boxShadow: studioTab === "classic" ? "0 1px 3px rgba(9,17,14,0.08)" : "none",
               transition: "all 0.15s ease",
             }}
           >
-            <Lock size={14} aria-hidden="true" style={{ color: studioTab === "classic" ? "#047857" : "currentColor" }} />
-            <span>Classic 100% Offline Mode</span>
+            <Lock size={14} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "classic" ? "#047857" : "currentColor" }} />
+            <span style={{ whiteSpace: "nowrap" }}>100% Offline</span>
           </button>
         </div>
 

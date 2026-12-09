@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, ShieldCheck, Wallet } from "lucide-react";
+import { ChevronDown, Menu, ShieldCheck, Wallet, X } from "lucide-react";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/i18n";
 
 interface HeaderUser {
@@ -12,8 +12,20 @@ interface HeaderUser {
   isGuest: boolean;
 }
 
+const BANK_NAV_LINKS: [string, string][] = [
+  ["/converters/bank-statement-pdf-to-excel", "Bank Statement PDF to Excel"],
+  ["/converters/pdf-to-datev-extf-converter", "PDF to DATEV EXTF (Germany)"],
+  ["/converters/pdf-to-mt940-sta-converter", "PDF to MT940 (.sta) SWIFT"],
+  ["/converters/pdf-to-french-fec-converter", "PDF to French FEC Accounting"],
+  ["/converters/pdf-to-freee-yayoi-csv", "PDF to Japan freee & Yayoi CSV"],
+  ["/converters/pdf-to-ofx-brazil-converter", "PDF to OFX (Brazil / Global)"],
+  ["/converters/sparkasse-kontoauszug-pdf-to-datev", "Sparkasse Kontoauszug to DATEV"],
+  ["/converters/chase-bank-statement-pdf-to-excel", "Chase Statement PDF to Excel"],
+];
+
 export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLocale }) {
   const [user, setUser] = useState<HeaderUser | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -34,36 +46,20 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
     <header className="lb-header">
       <div className="lb-container lb-header-inner">
         <Link href="/" className="lb-brand">
-          <img src="/icon.svg" alt="LocalBankPDF" width={30} height={30} />
+          <img src="/icon.svg" alt="LocalBankPDF" width={28} height={28} />
           <span>LocalBankPDF</span>
-          <span className="lb-brand-badge">0-UPLOAD</span>
+          <span className="lb-brand-badge lb-desktop-only">0-UPLOAD</span>
         </Link>
 
         <nav className="lb-nav" aria-label="Primary navigation">
           <details style={{ position: "relative" }}>
-            <summary
-              className="lb-nav-link"
-              style={{ listStyle: "none" }}
-            >
+            <summary className="lb-nav-link" style={{ listStyle: "none" }}>
               <span>Bank Formats</span>
               <ChevronDown size={14} aria-hidden="true" />
             </summary>
             <div className="lb-dropdown-panel">
-              {[
-                ["/converters/bank-statement-pdf-to-excel", "Bank Statement PDF to Excel"],
-                ["/converters/pdf-to-datev-extf-converter", "PDF to DATEV EXTF (Germany)"],
-                ["/converters/pdf-to-mt940-sta-converter", "PDF to MT940 (.sta) SWIFT"],
-                ["/converters/pdf-to-french-fec-converter", "PDF to French FEC Accounting"],
-                ["/converters/pdf-to-freee-yayoi-csv", "PDF to Japan freee & Yayoi CSV"],
-                ["/converters/pdf-to-ofx-brazil-converter", "PDF to OFX (Brazil / Global)"],
-                ["/converters/sparkasse-kontoauszug-pdf-to-datev", "Sparkasse Kontoauszug to DATEV"],
-                ["/converters/chase-bank-statement-pdf-to-excel", "Chase Statement PDF to Excel"],
-              ].map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="lb-dropdown-item"
-                >
+              {BANK_NAV_LINKS.map(([href, label]) => (
+                <Link key={href} href={href} className="lb-dropdown-item">
                   <span>{label}</span>
                 </Link>
               ))}
@@ -80,8 +76,8 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
           </Link>
         </nav>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <div className="lb-lang-strip" aria-label="Language switcher">
+        <div className="lb-header-actions">
+          <div className="lb-lang-strip lb-desktop-only" aria-label="Language switcher">
             {SUPPORTED_LOCALES.map((item) => (
               <Link
                 key={item.code}
@@ -95,18 +91,69 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
           </div>
 
           {user ? (
-            <Link href="/library" className="lb-credit-pill">
-              <Wallet size={15} />
-              <span>{user.credits} Credits</span>
+            <Link href="/library" className="lb-credit-pill lb-header-cta">
+              <Wallet size={14} />
+              <span>{user.credits}</span>
             </Link>
           ) : (
-            <Link href="/auth" className="lb-credit-pill">
-              <ShieldCheck size={15} />
-              <span>Vault Sign In</span>
+            <Link href="/auth" className="lb-credit-pill lb-header-cta">
+              <ShieldCheck size={14} />
+              <span>Sign In</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            className="lb-mobile-menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <div className="lb-mobile-drawer">
+          <div className="lb-container lb-mobile-drawer-inner">
+            <div className="lb-mobile-links">
+              <Link href="/pricing" className="lb-mobile-link" onClick={() => setMenuOpen(false)}>
+                Credit Packs
+              </Link>
+              <Link href="/library" className="lb-mobile-link" onClick={() => setMenuOpen(false)}>
+                Vault Library
+              </Link>
+              <Link href="/about" className="lb-mobile-link" onClick={() => setMenuOpen(false)}>
+                Zero-Upload Security
+              </Link>
+            </div>
+            <div className="lb-mobile-subhead">Accounting &amp; Bank Converters</div>
+            <div className="lb-mobile-sublinks">
+              {BANK_NAV_LINKS.slice(0, 6).map(([href, label]) => (
+                <Link key={href} href={href} className="lb-mobile-sublink" onClick={() => setMenuOpen(false)}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <div className="lb-mobile-lang-row">
+              <span>Language</span>
+              <div className="lb-lang-strip">
+                {SUPPORTED_LOCALES.map((item) => (
+                  <Link
+                    key={item.code}
+                    href={item.href}
+                    className={`lb-lang-btn ${activeLocale === item.code ? "lb-lang-btn-active" : ""}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
