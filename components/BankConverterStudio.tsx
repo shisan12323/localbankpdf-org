@@ -304,12 +304,11 @@ export function BankConverterStudio({
       <div className="lb-vault-bar">
         <div className="lb-vault-status">
           <span className="lb-vault-dot" aria-hidden="true" />
-          <Lock size={14} />
-          <span>{labels?.zeroUploadBadge || "0 Bytes Uploaded · 100% In-Browser Local Parsing (DSGVO / GDPR)"}</span>
+          <Lock size={13} />
+          <span>0 Bytes Uploaded · Local Engine</span>
         </div>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 12 }}>
-          <span>Active: {loadedFileNames.join(", ").slice(0, 44)}</span>
-          <span style={{ color: "#6ee7b7" }}>Region: {parsed.regionDetected.toUpperCase()} ({parsed.currency})</span>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 11.5 }}>
+          <span style={{ color: "#6ee7b7" }}>{parsed.regionDetected.toUpperCase()} · {parsed.currency}</span>
         </div>
       </div>
 
@@ -384,77 +383,46 @@ export function BankConverterStudio({
         {studioTab === "ai" && (
           <div
             style={{
-              background: "#ecfdf5",
-              border: "1px solid #a7f3d0",
-              borderRadius: 12,
-              padding: 14,
-              marginBottom: 16,
+              background: "#f8fbf9",
+              border: "1px solid #dce5e0",
+              borderRadius: 11,
+              padding: 12,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-              <div style={{ fontWeight: 700, fontSize: 14, color: "#065f46" }}>
-                Zero-Leak AI Bookkeeping Classifier ({chartOfAccounts})
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flex: 1 }}>
+                <select
+                  aria-label="Chart of Accounts"
+                  value={chartOfAccounts}
+                  onChange={(e) => setChartOfAccounts(e.target.value as typeof chartOfAccounts)}
+                  style={{ minHeight: 40, padding: "0 10px", borderRadius: 8, border: "1px solid #c4d1ca", background: "#fff", fontSize: 13.5, fontWeight: 600 }}
+                >
+                  <option value="SKR03">DATEV SKR03</option>
+                  <option value="SKR04">DATEV SKR04</option>
+                  <option value="QuickBooks">QuickBooks</option>
+                  <option value="Xero">Xero</option>
+                  <option value="freee">Japan freee</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={aiBusy}
+                  onClick={() => void handleAiCategorize()}
+                  className="lb-btn-primary"
+                  style={{ minHeight: 40, padding: "0 14px", fontSize: 13.5 }}
+                >
+                  <Sparkles size={14} />
+                  <span>{aiBusy ? "Classifying..." : `Auto-Categorize (${parsed.transactions.length})`}</span>
+                </button>
               </div>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#065f46", cursor: "pointer" }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#46544e", cursor: "pointer" }}>
                 <input
                   type="checkbox"
                   checked={privacyShieldOn}
                   onChange={(e) => setPrivacyShieldOn(e.target.checked)}
-                  style={{ width: 18, height: 18 }}
+                  style={{ width: 16, height: 16, accentColor: "#047857" }}
                 />
-                <span>Redaction Shield ON (Masks IBANs, Account IDs &amp; Emails locally)</span>
+                <span>Mask IBANs locally</span>
               </label>
-            </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <select
-                aria-label="Chart of Accounts"
-                value={chartOfAccounts}
-                onChange={(e) => setChartOfAccounts(e.target.value as typeof chartOfAccounts)}
-                style={{ minHeight: 44, padding: "0 12px", borderRadius: 9, border: "1px solid #6ee7b7", background: "#fff", fontSize: 15, fontWeight: 600 }}
-              >
-                <option value="SKR03">Germany DATEV SKR03</option>
-                <option value="SKR04">Germany DATEV SKR04</option>
-                <option value="QuickBooks">QuickBooks US / Global</option>
-                <option value="Xero">Xero Accounting</option>
-                <option value="freee">Japan freee / Yayoi</option>
-              </select>
-              <button
-                type="button"
-                disabled={aiBusy}
-                onClick={() => void handleAiCategorize()}
-                style={{
-                  minHeight: 44,
-                  padding: "0 16px",
-                  borderRadius: 9,
-                  border: "none",
-                  background: "#047857",
-                  color: "#fff",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                <Sparkles size={15} />
-                <span>{aiBusy ? "Classifying Rows..." : `Auto-Categorize ${parsed.transactions.length} Rows`}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setStudioTab("classic")}
-                style={{
-                  minHeight: 44,
-                  padding: "0 12px",
-                  borderRadius: 9,
-                  border: "1px solid #047857",
-                  background: "#fff",
-                  color: "#065f46",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Switch to 100% Offline Classic →
-              </button>
             </div>
             {Object.keys(aiCategories).length > 0 && (
               <div style={{ marginTop: 12, background: "#fff", border: "1px solid #a7f3d0", borderRadius: 10, padding: 10, maxHeight: 220, overflowY: "auto" }}>

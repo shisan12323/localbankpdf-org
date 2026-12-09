@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
 import { getPresetsByCategory } from "@/lib/converter-presets";
 import { getLocaleCopy } from "@/lib/i18n";
@@ -65,29 +64,11 @@ export default function HomePage() {
       <div className="lb-hero-band">
         <div className="lb-container">
           <section className="lb-hero">
-            <div className="lb-eyebrow">
-              <ShieldCheck size={14} />
-              <span>{copy.eyebrow}</span>
-            </div>
-            <h1 className="lb-h1">{copy.h1}</h1>
-            <p className="lb-lead">{copy.subtitle}</p>
-            <div className="lb-telemetry-bar" aria-label="Zero-Upload Security Architecture">
-              <div className="lb-telemetry-item">
-                <span className="lb-telemetry-k">Data Residency</span>
-                <span className="lb-telemetry-v">0 Bytes Uploaded · Local Tab RAM</span>
-              </div>
-              <div className="lb-telemetry-item">
-                <span className="lb-telemetry-k">Audit Math</span>
-                <span className="lb-telemetry-v">Automated Running-Balance Check</span>
-              </div>
-              <div className="lb-telemetry-item">
-                <span className="lb-telemetry-k">Accounting Exports</span>
-                <span className="lb-telemetry-v">DATEV · MT940 · FEC · freee · QBO</span>
-              </div>
-              <div className="lb-telemetry-item">
-                <span className="lb-telemetry-k">Compliance</span>
-                <span className="lb-telemetry-v">DSGVO Art. 25 Privacy-by-Design</span>
-              </div>
+            <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 24px" }}>
+              <h1 className="lb-h1" style={{ margin: "0 auto 10px" }}>Local Bank PDF to Excel &amp; DATEV</h1>
+              <p className="lb-lead" style={{ margin: "0 auto" }}>
+                Convert bank statements to Excel, CSV, DATEV, MT940, FEC, or QBO locally with zero uploads.
+              </p>
             </div>
             <BankConverterStudio
               presetSlug="bank-statement-pdf-to-excel"
