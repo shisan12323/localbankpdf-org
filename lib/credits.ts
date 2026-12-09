@@ -1,5 +1,9 @@
 import { getCfEnv, getD1, getMemoryFallback } from "@/lib/d1";
 import { getCreditPack, SITE_CONFIG, type CreditPack } from "@/lib/site-config";
+import {
+  createAnywayCheckoutSessionOfficial,
+  parseAnywayProductMap,
+} from "@/lib/anyway-protocol";
 
 function randomId(prefix: string): string {
   const buf = new Uint8Array(8);
@@ -185,24 +189,22 @@ export async function createAnywayCheckout(
   }
 
   const env = await getCfEnv();
-  const apiKey = env.ANYWAY_API_KEY || process.env.ANYWAY_API_KEY;
+  const apiKey =
+    env.ANYWAY_API_KEY ||
+    env.ANYWAY_MERCHANT_API_KEY ||
+    process.env.ANYWAY_API_KEY ||
+    process.env.ANYWAY_MERCHANT_API_KEY;
   const orgId = env.ANYWAY_ORG_ID || process.env.ANYWAY_ORG_ID;
-  const apiBase = (
+  const apiBase =
     env.ANYWAY_MERCHANT_API_BASE_URL ||
     process.env.ANYWAY_MERCHANT_API_BASE_URL ||
-    "https://merchant-api-prod.anyway.sh"
-  ).replace(/\/+$/, "");
+    "https://merchant-api-prod.anyway.sh";
 
-  let productMap: Record<string, { productId?: string; pricingId?: string }> = {};
-  try {
-    const rawMap = env.ANYWAY_PRODUCT_MAP || process.env.ANYWAY_PRODUCT_MAP;
-    if (rawMap) productMap = JSON.parse(rawMap);
-  } catch {
-    productMap = {};
-  }
-
+  const productMap = parseAnywayProductMap(
+    env.ANYWAY_PRODUCT_MAP || process.env.ANYWAY_PRODUCT_MAP
+  );
   const mapped = productMap[pack.id];
-  if (!apiKey || !orgId || !mapped?.productId || !mapped?.pricingId) {
+  if (!apiKey || !orgId || !mapped?.productId) {
     return {
       orderId,
       checkoutUrl: null,
@@ -213,41 +215,36 @@ export async function createAnywayCheckout(
     };
   }
 
-  const res = await fetch(`${apiBase}/v1/checkout/sessions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      "X-Organization-Id": orgId,
+  const session = await createAnywayCheckoutSessionOfficial({
+    apiKey,
+    merchantApiBaseUrl: apiBase,
+    productId: mapped.productId,
+    amountCents: pack.priceCents,
+    currency: "USD",
+    merchantReference: orderId,
+    customerEmail: userEmail,
+    successUrl: `${originUrl}/library?checkout=success&order=${orderId}`,
+    cancelUrl: `${originUrl}/pricing?checkout=cancelled`,
+    metadata: {
+      site_key: SITE_CONFIG.siteKey,
+      order_id: orderId,
+      user_id: userId,
+      pack_id: pack.id,
+      credits: String(pack.pages),
     },
-    body: JSON.stringify({
-      product_id: mapped.productId,
-      pricing_id: mapped.pricingId,
-      customer_email: userEmail || undefined,
-      success_url: `${originUrl}/library?checkout=success&order=${orderId}`,
-      cancel_url: `${originUrl}/pricing?checkout=cancelled`,
-      metadata: {
-        site_key: SITE_CONFIG.siteKey,
-        order_id: orderId,
-        user_id: userId,
-        pack_id: pack.id,
-        credits: String(pack.pages),
-      },
-    }),
   });
 
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Payment provider returned HTTP ${res.status}${detail ? `: ${detail.slice(0, 140)}` : ""}`);
+  if (db && session.sessionId) {
+    await db
+      .prepare("UPDATE orders SET external_order_id = COALESCE(external_order_id, ?), updated_at = ? WHERE id = ?")
+      .bind(session.sessionId, new Date().toISOString(), orderId)
+      .run();
   }
-
-  const data = (await res.json()) as { checkout_url?: string; url?: string; data?: { url?: string } };
-  const checkoutUrl = data.checkout_url || data.url || data.data?.url || null;
 
   return {
     orderId,
-    checkoutUrl,
+    checkoutUrl: session.checkoutUrl,
     pack,
-    mode: checkoutUrl ? "anyway_live" : "configuration_required",
+    mode: "anyway_live",
   };
 }

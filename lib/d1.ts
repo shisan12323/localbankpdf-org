@@ -17,8 +17,10 @@ export interface CloudflareEnvBindings {
   R2_BUCKET?: R2BucketLike;
   AUTH_SECRET?: string;
   ANYWAY_API_KEY?: string;
+  ANYWAY_MERCHANT_API_KEY?: string;
   ANYWAY_ORG_ID?: string;
   ANYWAY_MERCHANT_API_BASE_URL?: string;
+  ANYWAY_WEBHOOK_SIGNING_KEY_URL?: string;
   ANYWAY_PRODUCT_MAP?: string;
   ANYWAY_WEBHOOK_SECRET?: string;
   SITE_KEY?: string;
