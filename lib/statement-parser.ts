@@ -215,7 +215,7 @@ export function parseRegionalNumber(raw: string, region: ResolvedRegion): number
   let cleaned = raw
     .trim()
     .replace(/[€$£¥]|R\$|zł|\bkr\b|EUR|USD|GBP|JPY|BRL|CHF|PLN|SEK|NOK|DKK/gi, "")
-    .replace(/\s+/g, "");
+    .replace(/['’\s\u00a0]+/g, "");
   if (!cleaned) return null;
 
   let sign = 1;
@@ -234,11 +234,15 @@ export function parseRegionalNumber(raw: string, region: ResolvedRegion): number
 
   if (!/^\d[\d.,]*$/.test(cleaned)) return null;
 
-  if (region === "eu" || region === "br") {
-    if (cleaned.includes(",") && cleaned.includes(".")) {
-      // 1.234,56 -> 1234.56
+  if (cleaned.includes(",") && cleaned.includes(".")) {
+    // Use the rightmost separator as decimal mark (handles both EU 1.234,56 and Wise/Revolut EUR 1,234.56)
+    if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
       cleaned = cleaned.replace(/\./g, "").replace(",", ".");
-    } else if (cleaned.includes(",")) {
+    } else {
+      cleaned = cleaned.replace(/,/g, "");
+    }
+  } else if (region === "eu" || region === "br") {
+    if (cleaned.includes(",")) {
       const parts = cleaned.split(",");
       if (parts[parts.length - 1].length <= 2) {
         cleaned = cleaned.replace(",", ".");
@@ -337,7 +341,8 @@ export function extractLinesFromPdfItems(items: PdfTextItem[]): { lines: { text:
 }
 
 const DATE_LINE_REGEX = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s+(.+)$/;
-const NUMBER_TOKEN_REGEX = /(?:[+-]\s*)?(?:R\$\s*|[€$£¥]\s*)?\(?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?\)?(?:-)?/g;
+// Supports dot/comma/space/NBSP/apostrophe thousands separators (Nordic/Polish/French/Swiss/EU/US)
+const NUMBER_TOKEN_REGEX = /(?:[+-]\s*)?(?:R\$\s*|[€$£¥]\s*)?\(?\d{1,3}(?:(?:[.,'’]| |\u00a0)\d{3})*(?:[.,]\d{2})?\)?(?:-)?/g;
 
 function extractTrailingAmounts(rest: string, region: ResolvedRegion): {
   description: string;
@@ -438,7 +443,7 @@ export function parseStatementLines(
         text
       )
     ) {
-      const nums = text.match(/[+-]?\s*(?:R\$\s*|[€$£¥]\s*)?\d[\d.,]+/g);
+      const nums = text.match(/[+-]?\s*(?:R\$\s*|[€$£¥]\s*)?\d{1,3}(?:(?:[.,'’]| |\u00a0)\d{3})*(?:[.,]\d{2})?|\d[\d.,]+/g);
       if (nums && nums.length > 0) {
         const val = parseRegionalNumber(nums[nums.length - 1], regionDetected);
         if (val !== null) openingBalance = val;
@@ -449,7 +454,7 @@ export function parseStatementLines(
         text
       )
     ) {
-      const nums = text.match(/[+-]?\s*(?:R\$\s*|[€$£¥]\s*)?\d[\d.,]+/g);
+      const nums = text.match(/[+-]?\s*(?:R\$\s*|[€$£¥]\s*)?\d{1,3}(?:(?:[.,'’]| |\u00a0)\d{3})*(?:[.,]\d{2})?|\d[\d.,]+/g);
       if (nums && nums.length > 0) {
         const val = parseRegionalNumber(nums[nums.length - 1], regionDetected);
         if (val !== null) closingBalance = val;

@@ -80,7 +80,11 @@ export const EXPORT_FORMAT_META: Record<
 };
 
 function csvEscape(value: string | number | null | undefined, delimiter = ","): string {
-  const str = value === null || value === undefined ? "" : String(value);
+  let str = value === null || value === undefined ? "" : String(value);
+  // Neutralize spreadsheet formula injection on string cells (preserve numeric values like -123.45)
+  if (typeof value === "string" && /^[=+@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (str.includes('"') || str.includes(delimiter) || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -414,30 +418,25 @@ export function generateAccountingExport(
   if (format === "french_fec") {
     const header =
       "JournalCode|JournalLib|EcritureNum|EcritureDate|CompteNum|CompteLib|CompAuxNum|CompAuxLib|PieceRef|PieceDate|EcritureLib|Debit|Credit|EcritureLet|DateLet|ValidDate|Montantdevise|Idevise";
-    const body = rows.map((tx, idx) => {
+    // DGFiP Art. A.47 A-1 LPF: each EcritureNum must be double-entry balanced (Sum(Debit) == Sum(Credit)).
+    // On PCG 512000 (Banque), bank inflows (tx.credit) are DEBITED and outflows (tx.debit) are CREDITED,
+    // balanced against 471000 (Compte d'attente) for accountant reconciliation.
+    const body = rows.flatMap((tx, idx) => {
       const d8 = formatIsoToYyyymmdd(tx.date);
-      const debitStr = formatEuDecimal(tx.debit);
-      const creditStr = formatEuDecimal(tx.credit);
-      return [
-        "BQ",
-        "Banque",
-        String(idx + 1).padStart(6, "0"),
-        d8,
-        "512000",
-        "Banque",
-        "",
-        "",
-        tx.reference,
-        d8,
-        tx.description.replace(/\|/g, " "),
-        debitStr,
-        creditStr,
-        "",
-        "",
-        d8,
-        formatEuDecimal(Math.abs(tx.amount)),
-        statement.currency,
+      const ecNum = String(idx + 1).padStart(6, "0");
+      const lib = tx.description.replace(/\|/g, " ");
+      const absStr = formatEuDecimal(Math.abs(tx.amount));
+      const bankDebit = formatEuDecimal(tx.credit);
+      const bankCredit = formatEuDecimal(tx.debit);
+      const bankLine = [
+        "BQ", "Banque", ecNum, d8, "512000", "Banque", "", "",
+        tx.reference, d8, lib, bankDebit, bankCredit, "", "", d8, absStr, statement.currency,
       ].join("|");
+      const suspenseLine = [
+        "BQ", "Banque", ecNum, d8, "471000", "Compte d'attente", "", "",
+        tx.reference, d8, lib, bankCredit, bankDebit, "", "", d8, absStr, statement.currency,
+      ].join("|");
+      return [bankLine, suspenseLine];
     });
     return {
       filename: `FEC_${safeBase}_${formatIsoToYyyymmdd(rows[0]?.date || "2026-11-01")}.txt`,
