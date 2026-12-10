@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { GovTaxCalloutBanner } from "@/components/GovTaxCalloutBanner";
 import { getAccountingComplianceProfile } from "@/lib/country-accounting-compliance";
 import { getConverterRichContent } from "@/lib/converter-inner-content";
 import { CONVERTER_PRESETS, getPresetBySlug } from "@/lib/converter-presets";
@@ -155,13 +156,16 @@ export default async function ConverterPresetPage({
   );
 
   const studioBlock = (
-    <BankConverterStudio
-      presetSlug={preset.slug}
-      initialRegion={preset.region}
-      initialFormat={preset.defaultFormat}
-      initialSampleText={preset.sampleText}
-      initialSampleLabel={`${preset.bankName} (${preset.currency})`}
-    />
+    <>
+      <GovTaxCalloutBanner slug={preset.slug} />
+      <BankConverterStudio
+        presetSlug={preset.slug}
+        initialRegion={preset.region}
+        initialFormat={preset.defaultFormat}
+        initialSampleText={preset.sampleText}
+        initialSampleLabel={`${preset.bankName} (${preset.currency})`}
+      />
+    </>
   );
 
   /* Hero Variants (0..4) */

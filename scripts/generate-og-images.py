@@ -311,6 +311,10 @@ CONVERTER_SPECS = [
     ("credit-card-statement-pdf-to-excel", "Credit Cards", "Credit Card Statement PDF to Excel", "USD", "EXCEL · CSV", "Amex · Chase · Capital One Expense Ledger"),
     ("swiss-ubs-postfinance-pdf-to-excel", "Swiss UBS CHF", "Swiss UBS & PostFinance PDF to Excel", "CHF", "EXCEL · BEXIO", "Switzerland · CHF Apostrophe Balance Audit"),
     ("pdf-to-tally-xml-converter", "TallyPrime XML", "Bank Statement PDF to Tally XML", "USD", "TALLY XML", "TallyPrime Balanced Receipt/Payment Vouchers"),
+    ("uk-hmrc-mtd-bank-statement-to-excel", "UK HMRC MTD", "UK HMRC MTD Bank PDF to Excel", "GBP", "MTD CSV · XLSX", "United Kingdom · MTD ITSA April 2026 Bridging"),
+    ("irs-audit-bank-statement-reconstruction", "US IRS Audit", "IRS Audit Bank PDF Reconstruction", "USD", "EXCEL · QBO", "United States · CPA 12-Month Delta 0.00 Proof"),
+    ("us-schedule-c-tax-deduction-csv", "IRS Schedule C", "Bank PDF to IRS Schedule C CSV", "USD", "SCHED C · CSV", "Auto-Maps Lines 1, 8, 15, 18, 20b, 24a, 25, 27a"),
+    ("canada-cra-tax-audit-bank-pdf-to-excel", "Canada CRA", "Canada Bank PDF to Excel (CRA)", "CAD", "EXCEL · QBO", "RBC · TD · BMO · Scotiabank CAD Audit Ledger"),
 ]
 
 

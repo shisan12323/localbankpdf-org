@@ -16,7 +16,9 @@ export type ExportFormatId =
   | "freee_csv"
   | "yayoi_csv"
   | "ofx_22"
-  | "tally_xml";
+  | "tally_xml"
+  | "uk_hmrc_mtd_csv"
+  | "us_schedule_c_csv";
 
 export interface PdfTextItem {
   str: string;

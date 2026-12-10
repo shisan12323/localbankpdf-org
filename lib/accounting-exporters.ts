@@ -101,6 +101,18 @@ export const EXPORT_FORMAT_META: Record<
     badge: "Tally / Global",
     description: "TallyPrime & Tally ERP 9 Accounting Voucher XML with balanced Bank & Suspense ledgers.",
   },
+  uk_hmrc_mtd_csv: {
+    label: "UK HMRC MTD Bridging CSV",
+    ext: "csv",
+    badge: "UK HMRC 2026",
+    description: "HMRC Making Tax Digital (MTD ITSA) quarterly income & allowable expense bridging CSV.",
+  },
+  us_schedule_c_csv: {
+    label: "US IRS Schedule C Tax CSV",
+    ext: "csv",
+    badge: "US IRS 1040",
+    description: "Auto-categorized IRS Form 1040 Schedule C deduction CSV (Lines 1, 8, 15, 18, 20b, 24a, 25, 27a).",
+  },
 };
 
 function csvEscape(value: string | number | null | undefined, delimiter = ","): string {
@@ -571,6 +583,71 @@ export function generateAccountingExport(
       filename: `${safeBase}-quickbooks.iif`,
       mimeType: "text/plain;charset=utf-8",
       content: iifLines.join("\r\n") + "\r\n",
+      formatLabel: meta.label,
+    };
+  }
+
+  if (format === "uk_hmrc_mtd_csv") {
+    const header = "Date,Description,Reference,HMRC Tax Quarter,Income (GBP),Allowable Expense (GBP),Net Cashflow,Reconciled";
+    const getUkQuarter = (iso: string) => {
+      const m = Number(iso.slice(5, 7)) || 1;
+      if (m >= 4 && m <= 6) return "Q1 (6 Apr - 5 Jul)";
+      if (m >= 7 && m <= 9) return "Q2 (6 Jul - 5 Oct)";
+      if (m >= 10 && m <= 12) return "Q3 (6 Oct - 5 Jan)";
+      return "Q4 (6 Jan - 5 Apr)";
+    };
+    const body = rows.map((tx) =>
+      [
+        tx.date,
+        tx.description,
+        tx.reference,
+        getUkQuarter(tx.date),
+        tx.credit > 0 ? tx.credit.toFixed(2) : "0.00",
+        tx.debit > 0 ? tx.debit.toFixed(2) : "0.00",
+        tx.amount.toFixed(2),
+        tx.rowReconciled ? "OK" : `DELTA ${tx.balanceDelta ?? 0}`,
+      ]
+        .map((v) => csvEscape(v))
+        .join(",")
+    );
+    return {
+      filename: `${safeBase}-hmrc-mtd.csv`,
+      mimeType: "text/csv;charset=utf-8",
+      content: "\uFEFF" + [header, ...body].join("\r\n"),
+      formatLabel: meta.label,
+    };
+  }
+
+  if (format === "us_schedule_c_csv") {
+    const header = "Date,Description,Reference,IRS Schedule C Line,Income (USD),Deductible Expense (USD),Reconciled";
+    const classifyScheduleC = (tx: ParsedTransaction): string => {
+      if (tx.amount >= 0) return "Line 1 - Gross Receipts or Sales";
+      const d = tx.description.toUpperCase();
+      if (/ADS|GOOGLE ADS|META|FACEBOOK|LINKEDIN|MARKETING/.test(d)) return "Line 8 - Advertising";
+      if (/INSURANCE|GEICO|HISCOX|LIABILITY/.test(d)) return "Line 15 - Insurance";
+      if (/RENT|WEWORK|LEASE|COWORKING|OFFICE SPACE/.test(d)) return "Line 20b - Rent or Lease";
+      if (/AIRLINE|DELTA|UNITED|MARRIOTT|HILTON|UBER|LYFT|HOTEL|FLIGHT/.test(d)) return "Line 24a - Travel";
+      if (/VERIZON|AT&T|COMCAST|ELECTRIC|PG&E|UTILITY|INTERNET|TELECOM/.test(d)) return "Line 25 - Utilities";
+      if (/OFFICE|STAPLES|PAPER|POSTAGE|FEDEX|UPS|USPS/.test(d)) return "Line 18 - Office Expense";
+      return "Line 27a - Other Expenses (Software / Services)";
+    };
+    const body = rows.map((tx) =>
+      [
+        tx.date,
+        tx.description,
+        tx.reference,
+        classifyScheduleC(tx),
+        tx.credit > 0 ? tx.credit.toFixed(2) : "0.00",
+        tx.debit > 0 ? tx.debit.toFixed(2) : "0.00",
+        tx.rowReconciled ? "OK" : `DELTA ${tx.balanceDelta ?? 0}`,
+      ]
+        .map((v) => csvEscape(v))
+        .join(",")
+    );
+    return {
+      filename: `${safeBase}-irs-schedule-c.csv`,
+      mimeType: "text/csv;charset=utf-8",
+      content: "\uFEFF" + [header, ...body].join("\r\n"),
       formatLabel: meta.label,
     };
   }
