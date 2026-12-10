@@ -1,7 +1,7 @@
 import type { ConverterPreset } from "@/lib/converter-presets";
 
 export interface ConverterRichContent {
-  layoutVariant: 0 | 1 | 2;
+  layoutVariant: 0 | 1 | 2 | 3 | 4;
   coreKeyword: string;
   subPhrase: string;
   longtailPhrase: string;
@@ -40,7 +40,7 @@ export function getConverterRichContent(preset: ConverterPreset, index: number):
   const coreKeyword = preset.h1.split("—")[0].split("(")[0].trim();
   const fmtLabel = preset.defaultFormat.replace("_", " ").toUpperCase();
   const regionLabel = preset.region.toUpperCase();
-  const layoutVariant = (index % 3) as 0 | 1 | 2;
+  const layoutVariant = (index % 5) as 0 | 1 | 2 | 3 | 4;
 
   const subPhrase = `${preset.bankName} ${fmtLabel} Ledger Export`;
   const longtailPhrase = `Local DSGVO / GDPR ${preset.country} Bank Statement Parsing`;

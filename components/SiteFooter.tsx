@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { EU_LOCALIZED_CONVERTERS } from "@/lib/eu-localized-converters";
 import { SUPPORTED_LOCALES } from "@/lib/i18n";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export function SiteFooter() {
   return (
@@ -14,7 +15,7 @@ export function SiteFooter() {
             </div>
             <p style={{ margin: "0 0 12px", fontSize: 14, lineHeight: 1.6 }}>
               100% in-browser local bank statement PDF parser and accounting ledger converter.
-              Built for DSGVO, GDPR, and LGPD privacy with automatic running-balance verification.
+              Built for DSGVO, GDPR, AVG, RODO, and LGPD privacy with automatic running-balance verification.
             </p>
             <p style={{ margin: 0, fontSize: 13 }}>
               Support: <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
@@ -56,6 +57,17 @@ export function SiteFooter() {
               <li><Link href="/refund-policy">Refund Policy</Link></li>
               <li><Link href="/cookie-policy">Cookie Policy</Link></li>
             </ul>
+          </div>
+        </div>
+
+        <div className="lb-footer-eu-band">
+          <h3 className="lb-footer-title">Europe &amp; Nordic</h3>
+          <div className="lb-footer-eu-links">
+            {EU_LOCALIZED_CONVERTERS.map((item) => (
+              <Link key={`${item.locale}-${item.slug}`} href={`/${item.locale}/${item.slug}`}>
+                {item.shortFooterLabel}
+              </Link>
+            ))}
           </div>
         </div>
 

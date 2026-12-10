@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
-import { getLocaleCopy, NON_DEFAULT_LOCALES, type SupportedLocale } from "@/lib/i18n";
+import { getEuLocalizedConverterByLocale } from "@/lib/eu-localized-converters";
+import {
+  getLocaleCopy,
+  LOCALE_HREFLANG_MAP,
+  NON_DEFAULT_LOCALES,
+  type SupportedLocale,
+} from "@/lib/i18n";
 import type { ExportFormatId, RegionFormat } from "@/lib/statement-parser";
 
 export function generateStaticParams() {
@@ -14,8 +20,15 @@ export function generateStaticParams() {
 const LOCALE_DEFAULTS: Record<Exclude<SupportedLocale, "en">, { region: RegionFormat; format: ExportFormatId }> = {
   de: { region: "eu", format: "datev_extf" },
   fr: { region: "eu", format: "french_fec" },
-  ja: { region: "jp", format: "freee_csv" },
   es: { region: "eu", format: "xlsx" },
+  pl: { region: "eu", format: "xlsx" },
+  nl: { region: "eu", format: "mt940_sta" },
+  it: { region: "eu", format: "xlsx" },
+  sv: { region: "eu", format: "xlsx" },
+  nb: { region: "eu", format: "xlsx" },
+  da: { region: "eu", format: "xlsx" },
+  fi: { region: "eu", format: "xlsx" },
+  ja: { region: "jp", format: "freee_csv" },
   pt: { region: "br", format: "ofx_22" },
 };
 
@@ -34,14 +47,7 @@ export async function generateMetadata({
     description: copy.metaDescription,
     alternates: {
       canonical: `/${locale}`,
-      languages: {
-        en: "/",
-        de: "/de",
-        fr: "/fr",
-        ja: "/ja",
-        es: "/es",
-        pt: "/pt",
-      },
+      languages: LOCALE_HREFLANG_MAP,
     },
     openGraph: {
       title: copy.metaTitle,
@@ -71,20 +77,50 @@ export default async function LocalizedLandingPage({
   const typedLocale = locale as Exclude<SupportedLocale, "en">;
   const copy = getLocaleCopy(typedLocale);
   const defaults = LOCALE_DEFAULTS[typedLocale];
+  const nativeEuPage = getEuLocalizedConverterByLocale(typedLocale);
 
   return (
     <div className="lb-container">
       <section className="lb-hero">
         <div className="lb-eyebrow">
-          <ShieldCheck size={15} />
+          <ShieldCheck size={15} aria-hidden="true" />
           <span>{copy.eyebrow}</span>
         </div>
         <h1 className="lb-h1">{copy.h1}</h1>
         <p className="lb-lead">{copy.subtitle}</p>
+
+        {nativeEuPage && (
+          <div style={{ marginBottom: 16 }}>
+            <Link
+              href={`/${nativeEuPage.locale}/${nativeEuPage.slug}`}
+              className="lb-preset-link"
+              style={{
+                display: "inline-flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+                padding: "10px 16px",
+                background: "#ecfdf5",
+                borderColor: "#a7f3d0",
+                color: "#065f46",
+                fontWeight: 700,
+                fontSize: 14,
+              }}
+            >
+              <span>
+                {nativeEuPage.nativeCountryName} ({nativeEuPage.currency}) · {nativeEuPage.breadcrumbs.current}
+              </span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
         <BankConverterStudio
-          presetSlug={`locale-${typedLocale}`}
+          presetSlug={nativeEuPage ? `${nativeEuPage.locale}-${nativeEuPage.slug}` : `locale-${typedLocale}`}
           initialRegion={defaults.region}
           initialFormat={defaults.format}
+          initialSampleText={nativeEuPage?.sampleText}
+          initialSampleLabel={nativeEuPage?.sampleLabel}
           labels={{
             zeroUploadBadge: copy.zeroUploadBadge,
             dropzoneTitle: copy.dropzoneTitle,

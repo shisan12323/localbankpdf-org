@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
+import { EU_LOCALIZED_CONVERTERS } from "@/lib/eu-localized-converters";
 import { NON_DEFAULT_LOCALES } from "@/lib/i18n";
 import { SITE_CONFIG } from "@/lib/site-config";
 
-const LAST_MOD = new Date("2026-12-09T06:00:00Z");
+const LAST_MOD = new Date("2026-12-10T12:00:00Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_CONFIG.baseUrl;
@@ -26,6 +27,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/cookie-policy`, lastModified: LAST_MOD, changeFrequency: "yearly", priority: 0.4 },
   ];
 
+  const euLocalizedPages: MetadataRoute.Sitemap = EU_LOCALIZED_CONVERTERS.map((item) => ({
+    url: `${base}/${item.locale}/${item.slug}`,
+    lastModified: LAST_MOD,
+    changeFrequency: "weekly",
+    priority: 0.9,
+  }));
+
   const converterPages: MetadataRoute.Sitemap = CONVERTER_PRESETS.map((preset) => ({
     url: `${base}/converters/${preset.slug}`,
     lastModified: LAST_MOD,
@@ -33,5 +41,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  return [...corePages, ...converterPages];
+  return [...corePages, ...euLocalizedPages, ...converterPages];
 }

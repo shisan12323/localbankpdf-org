@@ -183,7 +183,12 @@ export function detectRegionFromText(text: string): ResolvedRegion {
   }
   const euNumberHits = (text.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g) || []).length;
   const usNumberHits = (text.match(/\d{1,3}(?:,\d{3})*\.\d{2}/g) || []).length;
-  if (euNumberHits > usNumberHits || /EUR|IBAN|Kontostand|Relev[eé]|Sparkasse|BNP|DATEV/i.test(text)) {
+  if (
+    euNumberHits > usNumberHits ||
+    /EUR|PLN|SEK|NOK|DKK|IBAN|Kontostand|Relev[eé]|Sparkasse|BNP|DATEV|Wyci[aą]g|Bankafschrift|Estratto|Kontoutdrag|Kontoutskrift|Kontoudtog|Tiliote|Extracto/i.test(
+      text
+    )
+  ) {
     return "eu";
   }
   return "us";
@@ -194,7 +199,11 @@ export function detectCurrencyFromText(text: string, region: ResolvedRegion): st
   if (/BRL|R\$/i.test(text)) return "BRL";
   if (/GBP|£|Barclays|HSBC UK/i.test(text)) return "GBP";
   if (/CHF/i.test(text)) return "CHF";
-  if (/EUR|€|IBAN\s*(DE|FR|NL|ES|IT)/i.test(text)) return "EUR";
+  if (/\bPLN\b|zł/i.test(text)) return "PLN";
+  if (/\bSEK\b/i.test(text)) return "SEK";
+  if (/\bNOK\b/i.test(text)) return "NOK";
+  if (/\bDKK\b/i.test(text)) return "DKK";
+  if (/EUR|€|IBAN\s*(DE|FR|NL|ES|IT|FI|AT|BE|PT|IE)/i.test(text)) return "EUR";
   if (/USD|\$/i.test(text)) return "USD";
   if (region === "jp") return "JPY";
   if (region === "br") return "BRL";
@@ -205,7 +214,7 @@ export function detectCurrencyFromText(text: string, region: ResolvedRegion): st
 export function parseRegionalNumber(raw: string, region: ResolvedRegion): number | null {
   let cleaned = raw
     .trim()
-    .replace(/[€$£¥]|R\$|EUR|USD|GBP|JPY|BRL|CHF/gi, "")
+    .replace(/[€$£¥]|R\$|zł|\bkr\b|EUR|USD|GBP|JPY|BRL|CHF|PLN|SEK|NOK|DKK/gi, "")
     .replace(/\s+/g, "");
   if (!cleaned) return null;
 
@@ -409,7 +418,7 @@ export function parseStatementLines(
 
   for (const { text } of lines.slice(0, 6)) {
     if (
-      /sparkasse|deutsche bank|commerzbank|n26|ing|bnp|soci[eé]t[eé]|cr[eé]dit agricole|chase|bank of america|wells fargo|barclays|hsbc|revolut|wise|mufg|smbc|ita[uú]|bradesco|nubank|bank/i.test(
+      /sparkasse|deutsche bank|commerzbank|n26|ing|bnp|soci[eé]t[eé]|cr[eé]dit agricole|chase|bank of america|wells fargo|barclays|hsbc|revolut|wise|mufg|smbc|ita[uú]|bradesco|nubank|santander|bbva|caixabank|pko|mbank|rabobank|abn amro|intesa|unicredit|swedbank|seb|handelsbanken|dnb|nordea|danske bank|op yrityspankki|osuuspankki|bank/i.test(
         text
       )
     ) {
@@ -418,14 +427,14 @@ export function parseStatementLines(
     }
   }
 
-  const ibanMatch = fullText.match(/(?:IBAN|Account(?:\s+Number)?|Conta)\s*[:#]?\s*([A-Z0-9\s-]{6,34})/i);
+  const ibanMatch = fullText.match(/(?:IBAN|Account(?:\s+Number)?|Conta|Kontonummer|Tilinumero|Numer rachunku)\s*[:#]?\s*([A-Z0-9\s-]{6,34})/i);
   if (ibanMatch) {
     accountHint = ibanMatch[1].trim().slice(0, 32);
   }
 
   for (const { text } of lines) {
     if (
-      /alter kontostand|beginning balance|opening balance|ancien solde|saldo anterior|startsaldo/i.test(
+      /alter kontostand|beginning balance|opening balance|ancien solde|saldo anterior|saldo inicial|saldo pocz[aą]tkowe|beginsaldo|saldo iniziale|ing[aå]ende balans|inng[aå]ende saldo|primo saldo|alkusaldo|startsaldo/i.test(
         text
       )
     ) {
@@ -436,7 +445,7 @@ export function parseStatementLines(
       }
     }
     if (
-      /neuer kontostand|ending balance|closing balance|nouveau solde|saldo final|endsaldo/i.test(
+      /neuer kontostand|ending balance|closing balance|nouveau solde|saldo final|saldo ko[nń]cowe|eindsaldo|saldo finale|utg[aå]ende balans|utg[aå]ende saldo|ultimo saldo|loppusaldo|endsaldo/i.test(
         text
       )
     ) {

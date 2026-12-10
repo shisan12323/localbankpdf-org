@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
-import { getLocaleCopy } from "@/lib/i18n";
+import { getLocaleCopy, LOCALE_HREFLANG_MAP } from "@/lib/i18n";
 import { CREDIT_PACKS, SITE_CONFIG } from "@/lib/site-config";
 
 const copy = getLocaleCopy("en");
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   description: copy.metaDescription,
   alternates: {
     canonical: "/",
-    languages: { en: "/", de: "/de", fr: "/fr", ja: "/ja", es: "/es", pt: "/pt" },
+    languages: LOCALE_HREFLANG_MAP,
   },
   openGraph: {
     title: copy.metaTitle,

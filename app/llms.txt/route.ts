@@ -1,4 +1,6 @@
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
+import { EU_LOCALIZED_CONVERTERS } from "@/lib/eu-localized-converters";
+import { SUPPORTED_LOCALES } from "@/lib/i18n";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export async function GET() {
@@ -8,23 +10,25 @@ export async function GET() {
     "",
     "> 100% client-side local bank statement PDF converter to Excel (.xlsx), CSV, QuickBooks CSV/QBO, Xero CSV, German DATEV EXTF, SWIFT MT940 (.sta), French FEC, Japanese freee & Yayoi CSV, and OFX 2.2 with automatic running-balance verification and zero server upload.",
     "",
-    "## Core Pages",
-    `- Home: ${base}/`,
-    `- German (DE): ${base}/de`,
-    `- French (FR): ${base}/fr`,
-    `- Japanese (JA): ${base}/ja`,
-    `- Spanish (ES): ${base}/es`,
-    `- Portuguese (PT): ${base}/pt`,
+    "## Core & 13 Native Locale Pages",
+    ...SUPPORTED_LOCALES.map((loc) => `- ${loc.nativeName} (${loc.label}): ${base}${loc.href}`),
+    `- Converters Directory: ${base}/converters`,
     `- Credit Packs Pricing: ${base}/pricing`,
     `- Security & Zero-Upload Architecture: ${base}/about`,
     `- Contact: ${base}/contact`,
     "",
-    `## 28 Bank & Accounting Format Converters`,
+    "## 10 Europe & Nordic Native Bank Statement Converters",
+    ...EU_LOCALIZED_CONVERTERS.map(
+      (item) =>
+        `- [${item.locale.toUpperCase()}] ${item.h1} (${item.countryName}, ${item.currency} · ${item.formatsHighlight}): ${base}/${item.locale}/${item.slug}`
+    ),
+    "",
+    "## 28 Bank & Accounting Format Converters",
     ...CONVERTER_PRESETS.map(
       (p) => `- ${p.bankName} (${p.country}, ${p.currency}): ${base}/converters/${p.slug}`
     ),
     "",
-    `## Policies`,
+    "## Policies",
     `- Privacy Policy: ${base}/privacy`,
     `- Terms of Service: ${base}/terms`,
     `- Refund Policy: ${base}/refund-policy`,

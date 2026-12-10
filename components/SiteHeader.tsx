@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, ShieldCheck, Wallet, X } from "lucide-react";
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/i18n";
+import { ChevronDown, Globe, Menu, ShieldCheck, Wallet, X } from "lucide-react";
+import { NON_DEFAULT_LOCALES, SUPPORTED_LOCALES, type SupportedLocale } from "@/lib/i18n";
 
 interface HeaderUser {
   id: string;
@@ -23,9 +24,19 @@ const BANK_NAV_LINKS: [string, string][] = [
   ["/converters/chase-bank-statement-pdf-to-excel", "Chase Statement PDF to Excel"],
 ];
 
-export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLocale }) {
+export function SiteHeader({ activeLocale }: { activeLocale?: SupportedLocale }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<HeaderUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const firstSeg = (pathname || "/").split("/").filter(Boolean)[0] || "";
+  const detectedLocale: SupportedLocale =
+    activeLocale ||
+    (NON_DEFAULT_LOCALES.includes(firstSeg as Exclude<SupportedLocale, "en">)
+      ? (firstSeg as SupportedLocale)
+      : "en");
+  const activeLocaleMeta =
+    SUPPORTED_LOCALES.find((l) => l.code === detectedLocale) || SUPPORTED_LOCALES[0];
 
   useEffect(() => {
     let mounted = true;
@@ -82,18 +93,32 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
         </nav>
 
         <div className="lb-header-actions">
-          <div className="lb-lang-strip lb-desktop-only" aria-label="Language switcher">
-            {SUPPORTED_LOCALES.map((item) => (
-              <Link
-                key={item.code}
-                href={item.href}
-                className={`lb-lang-btn ${activeLocale === item.code ? "lb-lang-btn-active" : ""}`}
-                title={item.nativeName}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          <details className="lb-desktop-only" style={{ position: "relative" }}>
+            <summary
+              className="lb-lang-trigger"
+              aria-label="Language switcher"
+              style={{ listStyle: "none" }}
+            >
+              <Globe size={14} aria-hidden="true" />
+              <span>{activeLocaleMeta.label}</span>
+              <ChevronDown size={13} aria-hidden="true" />
+            </summary>
+            <div className="lb-dropdown-panel lb-lang-dropdown">
+              {SUPPORTED_LOCALES.map((item) => (
+                <Link
+                  key={item.code}
+                  href={item.href}
+                  className={`lb-dropdown-item lb-lang-dropdown-item ${
+                    detectedLocale === item.code ? "lb-lang-dropdown-active" : ""
+                  }`}
+                  title={item.nativeName}
+                >
+                  <span className="lb-lang-code">{item.label}</span>
+                  <span>{item.nativeName}</span>
+                </Link>
+              ))}
+            </div>
+          </details>
 
           {user ? (
             <Link href="/library" className="lb-credit-pill lb-header-cta">
@@ -141,14 +166,15 @@ export function SiteHeader({ activeLocale = "en" }: { activeLocale?: SupportedLo
                 </Link>
               ))}
             </div>
-            <div className="lb-mobile-lang-row">
-              <span>Language</span>
-              <div className="lb-lang-strip">
+            <div className="lb-mobile-lang-block">
+              <span className="lb-mobile-subhead">Languages (13)</span>
+              <div className="lb-lang-strip lb-lang-strip-wrap">
                 {SUPPORTED_LOCALES.map((item) => (
                   <Link
                     key={item.code}
                     href={item.href}
-                    className={`lb-lang-btn ${activeLocale === item.code ? "lb-lang-btn-active" : ""}`}
+                    className={`lb-lang-btn ${detectedLocale === item.code ? "lb-lang-btn-active" : ""}`}
+                    title={item.nativeName}
                     onClick={() => setMenuOpen(false)}
                   >
                     {item.label}

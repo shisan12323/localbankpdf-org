@@ -1,15 +1,70 @@
-export type SupportedLocale = "en" | "de" | "fr" | "ja" | "es" | "pt";
+export type SupportedLocale =
+  | "en"
+  | "de"
+  | "fr"
+  | "es"
+  | "pl"
+  | "nl"
+  | "it"
+  | "sv"
+  | "nb"
+  | "da"
+  | "fi"
+  | "ja"
+  | "pt";
 
-export const SUPPORTED_LOCALES: { code: SupportedLocale; label: string; nativeName: string; href: string }[] = [
+export const SUPPORTED_LOCALES: {
+  code: SupportedLocale;
+  label: string;
+  nativeName: string;
+  href: string;
+}[] = [
   { code: "en", label: "EN", nativeName: "English", href: "/" },
   { code: "de", label: "DE", nativeName: "Deutsch", href: "/de" },
   { code: "fr", label: "FR", nativeName: "Français", href: "/fr" },
-  { code: "ja", label: "JA", nativeName: "日本語", href: "/ja" },
   { code: "es", label: "ES", nativeName: "Español", href: "/es" },
+  { code: "pl", label: "PL", nativeName: "Polski", href: "/pl" },
+  { code: "nl", label: "NL", nativeName: "Nederlands", href: "/nl" },
+  { code: "it", label: "IT", nativeName: "Italiano", href: "/it" },
+  { code: "sv", label: "SV", nativeName: "Svenska", href: "/sv" },
+  { code: "nb", label: "NB", nativeName: "Norsk Bokmål", href: "/nb" },
+  { code: "da", label: "DA", nativeName: "Dansk", href: "/da" },
+  { code: "fi", label: "FI", nativeName: "Suomi", href: "/fi" },
+  { code: "ja", label: "JA", nativeName: "日本語", href: "/ja" },
   { code: "pt", label: "PT", nativeName: "Português", href: "/pt" },
 ];
 
-export const NON_DEFAULT_LOCALES: Exclude<SupportedLocale, "en">[] = ["de", "fr", "ja", "es", "pt"];
+export const NON_DEFAULT_LOCALES: Exclude<SupportedLocale, "en">[] = [
+  "de",
+  "fr",
+  "es",
+  "pl",
+  "nl",
+  "it",
+  "sv",
+  "nb",
+  "da",
+  "fi",
+  "ja",
+  "pt",
+];
+
+export const LOCALE_HREFLANG_MAP: Record<string, string> = {
+  "x-default": "/",
+  en: "/",
+  de: "/de",
+  fr: "/fr",
+  es: "/es",
+  pl: "/pl",
+  nl: "/nl",
+  it: "/it",
+  sv: "/sv",
+  nb: "/nb",
+  da: "/da",
+  fi: "/fi",
+  ja: "/ja",
+  pt: "/pt",
+};
 
 export interface LocaleCopy {
   locale: SupportedLocale;
@@ -182,6 +237,382 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     },
     ogImage: "/og/locale-fr.png",
   },
+  es: {
+    locale: "es",
+    htmlLang: "es",
+    metaTitle: "LocalBankPDF — Convertir Extractos Bancarios PDF a Excel, CSV y OFX Localmente",
+    metaDescription:
+      "Convierte extractos bancarios PDF de Santander, BBVA y CaixaBank a Excel, CSV, QuickBooks, Xero y OFX 100 % localmente en tu navegador sin subir archivos al servidor y con verificación automática de saldos.",
+    eyebrow: "0 Bytes Subidos · Procesamiento 100 % Local · Privacidad RGPD",
+    h1: "Convierte Extractos Bancarios PDF a Excel y CSV Directamente en tu Navegador",
+    subtitle:
+      "Extrae movimientos bancarios con precisión contable sin enviar tus PDFs a la nube. Verifica saldo inicial, débitos, créditos y saldo final antes de exportar.",
+    zeroUploadBadge: "0 Bytes Subidos · Motor Local Activo",
+    dropzoneTitle: "Arrastra tu extracto bancario PDF aquí (Sin subir al servidor)",
+    dropzoneHint: "Selecciona uno o varios archivos PDF locales o carga un extracto de ejemplo.",
+    pasteTabLabel: "Pegar texto del extracto",
+    uploadTabLabel: "Archivo PDF local",
+    sampleHeading: "Extractos de ejemplo:",
+    reconciledLabel: "Saldo conciliado (diferencia 0,00)",
+    discrepancyLabel: "Diferencia de saldo detectada",
+    exportButton: "Descargar archivo contable",
+    freeTierNote: "Primeras 15 filas gratis al instante. Paquetes de créditos de pago único sin suscripción.",
+    sections: [
+      {
+        heading: "Cero subida al servidor para máxima confidencialidad bancaria",
+        body: "Tus extractos bancarios nunca abandonan tu dispositivo. LocalBankPDF procesa las coordenadas del PDF en tu navegador para proteger IBANs, nóminas y proveedores.",
+      },
+      {
+        heading: "Verificación matemática de saldo acumulado fila por fila",
+        body: "Comprueba automáticamente saldo inicial más abonos menos cargos frente al saldo final antes de importar en tu software contable.",
+      },
+      {
+        heading: "Formatos europeos, estadounidenses y latinoamericanos",
+        body: "Detecta automáticamente separadores decimales (1.234,56 o 1,234.56) y fechas DD/MM/AAAA o MM/DD/AAAA.",
+      },
+      {
+        heading: "Exportación directa a Excel, CSV, QuickBooks, Xero y OFX 2.2",
+        body: "Genera archivos listos para conciliación bancaria sin limpiar columnas manualmente.",
+      },
+    ],
+    nav: {
+      converters: "Conversores",
+      pricing: "Créditos",
+      library: "Biblioteca",
+      about: "Seguridad",
+      signIn: "Acceder",
+    },
+    ogImage: "/og/locale-es.png",
+  },
+  pl: {
+    locale: "pl",
+    htmlLang: "pl",
+    metaTitle: "LocalBankPDF — Konwerter wyciągów bankowych PDF do Excel, CSV i MT940 lokalnie",
+    metaDescription:
+      "Konwertuj wyciągi bankowe PDF z PKO BP, mBanku, ING i Santandera do Excela (.xlsx), CSV i MT940 w 100% lokalnie w przeglądarce. Zgodność z RODO, 0 bajtów wysłanych na serwer i automatyczna weryfikacja salda.",
+    eyebrow: "0 bajtów wysyłanych · 100% lokalnie w przeglądarce · Zgodność z RODO",
+    h1: "Konwertuj wyciągi bankowe PDF do Excela, CSV i MT940 — w 100% lokalnie",
+    subtitle:
+      "Przetwarzaj wyciągi z PKO BP, mBanku, ING Banku Śląskiego i Pekao bezpośrednio w pamięci przeglądarki. Każdy wiersz jest automatycznie sprawdzany pod kątem zgodności salda początkowego i końcowego.",
+    zeroUploadBadge: "0 bajtów wysłanych · Lokalny silnik aktywny",
+    dropzoneTitle: "Upuść wyciąg bankowy PDF tutaj (Bez wysyłania na serwer)",
+    dropzoneHint: "Wybierz jeden lub wiele plików PDF albo wczytaj przykładowy wyciąg, aby sprawdzić weryfikację salda.",
+    pasteTabLabel: "Wklej tekst wyciągu",
+    uploadTabLabel: "Lokalny plik PDF",
+    sampleHeading: "Przykładowe wyciągi:",
+    reconciledLabel: "Saldo uzgodnione (różnica 0,00)",
+    discrepancyLabel: "Wykryto rozbieżność salda",
+    exportButton: "Pobierz plik księgowy",
+    freeTierNote: "Pierwsze 15 wierszy wyeksportujesz za darmo od ręki. Jednorazowe pakiety kredytów bez abonamentu.",
+    sections: [
+      {
+        heading: "Pełna zgodność z RODO — zero wysyłania wyciągów do chmury",
+        body: "Numery IBAN, wynagrodzenia pracowników i dane kontrahentów nigdy nie opuszczają Twojego komputera. LocalBankPDF odczytuje współrzędne PDF w całości lokalnie w karcie przeglądarki.",
+      },
+      {
+        heading: "Automatyczna kontrola matematyczna salda w każdym wierszu",
+        body: "Silnik sprawdza równanie saldo początkowe + uznania − obciążenia = saldo końcowe i oznacza każdą niezgodność przed importem do Comarch Optima, Symfonii, wFirmy lub Excela.",
+      },
+      {
+        heading: "Obsługa polskich formatów PLN, dat DD.MM.RRRR i przecinków dziesiętnych",
+        body: "Kwoty zapisane jako 12.450,80 PLN oraz wielowierszowe tytuły przelewów ELIXIR, BLIK i Split Payment są normalizowane do czystych kolumn liczbowych.",
+      },
+      {
+        heading: "Natywny eksport do Excel (.xlsx), CSV UTF-8 BOM i SWIFT MT940 (.sta)",
+        body: "Generuj gotowe arkusze Excel bez uszkodzonych polskich znaków oraz pliki MT940 i CSV do szybkiego księgowania wyciągów bankowych i przygotowania danych pod JPK_WB.",
+      },
+    ],
+    nav: {
+      converters: "Konwertery",
+      pricing: "Pakiety kredytów",
+      library: "Archiwum",
+      about: "Bezpieczeństwo RODO",
+      signIn: "Zaloguj się",
+    },
+    ogImage: "/og/locale-pl.png",
+  },
+  nl: {
+    locale: "nl",
+    htmlLang: "nl",
+    metaTitle: "LocalBankPDF — Bankafschrift PDF lokaal omzetten naar Excel, CSV & MT940",
+    metaDescription:
+      "Zet bankafschrift-PDF's van ING, Rabobank en ABN AMRO 100% lokaal in je browser om naar Excel (.xlsx), CSV en SWIFT MT940 voor Exact Online en Twinfield. AVG-proof met 0 bytes upload.",
+    eyebrow: "0 bytes geüpload · 100% lokaal in de browser · AVG / GDPR-proof",
+    h1: "Bankafschrift PDF lokaal omzetten naar Excel, CSV & MT940",
+    subtitle:
+      "Extraheer transactieregels van ING, Rabobank, ABN AMRO en bunq direct in je browsergeheugen. Elke regel wordt automatisch gecontroleerd op begin- en eindsaldo vóór export.",
+    zeroUploadBadge: "0 bytes geüpload · Lokale browser-engine actief",
+    dropzoneTitle: "Sleep bankafschrift-PDF hierheen (Geen serverupload)",
+    dropzoneHint: "Selecteer één of meerdere PDF-bestanden of laad hieronder een voorbeeldbankafschrift.",
+    pasteTabLabel: "Tekst van afschrift plakken",
+    uploadTabLabel: "Lokaal PDF-bestand",
+    sampleHeading: "Voorbeeldbankafschriften:",
+    reconciledLabel: "Saldo klopt exact (verschil 0,00)",
+    discrepancyLabel: "Saldoverschil gedetecteerd",
+    exportButton: "Boekhoudbestand downloaden",
+    freeTierNote: "De eerste 15 regels exporteer je direct gratis. Eenmalige creditpakketten zonder abonnement.",
+    sections: [
+      {
+        heading: "AVG-proof verwerken zonder bankafschriften naar de cloud te uploaden",
+        body: "IBAN-nummers, salarisbetalingen en klantnamen verlaten nooit jouw werkstation. LocalBankPDF voert de PDF-coördinatenanalyse volledig lokaal in je browsertabblad uit.",
+      },
+      {
+        heading: "Automatische saldocontrole op elke transactieregel",
+        body: "De controle-engine verifieert beginsaldo + bij − af tegen het eindsaldo en markeert afwijkingen voordat je importeert in Exact Online, Twinfield, Moneybird of SnelStart.",
+      },
+      {
+        heading: "Directe export naar SWIFT MT940 (.sta), Excel (.xlsx) en CSV",
+        body: "Genereer in één klik gestructureerde MT940-bestanden met tags :60F:, :61:, :86: en :62F:, of schone Excel-werkmappen met echte numerieke kolommen.",
+      },
+      {
+        heading: "Nederlandse komma-decimalen en DD-MM-JJJJ data herkend",
+        body: "Bedragen zoals 1.234,56 EUR en omschrijvingen over meerdere regels worden foutloos genormaliseerd zonder handmatig macro-werk.",
+      },
+    ],
+    nav: {
+      converters: "Converters",
+      pricing: "Creditpakketten",
+      library: "Bibliotheek",
+      about: "AVG & Beveiliging",
+      signIn: "Inloggen",
+    },
+    ogImage: "/og/locale-nl.png",
+  },
+  it: {
+    locale: "it",
+    htmlLang: "it",
+    metaTitle: "LocalBankPDF — Convertire Estratto Conto PDF in Excel, CSV e MT940 in Locale",
+    metaDescription:
+      "Converti estratti conto PDF di Intesa Sanpaolo, UniCredit e Fineco in Excel (.xlsx), CSV e MT940 al 100% localmente nel browser senza caricare file sul server. Conforme GDPR con quadratura automatica.",
+    eyebrow: "0 byte caricati · Elaborazione 100% nel browser · Conforme GDPR",
+    h1: "Converti Estratti Conto PDF in Excel, CSV e Prima Nota — in Locale",
+    subtitle:
+      "Estrai movimenti bancari da Intesa Sanpaolo, UniCredit, Banco BPM e Fineco direttamente nel browser. Ogni riga viene verificata matematicamente rispetto a saldo iniziale e finale.",
+    zeroUploadBadge: "0 byte caricati · Motore locale attivo",
+    dropzoneTitle: "Trascina qui l'estratto conto PDF (Zero upload su server)",
+    dropzoneHint: "Seleziona uno o più PDF locali oppure carica un estratto conto di esempio per verificare la quadratura.",
+    pasteTabLabel: "Incolla testo estratto conto",
+    uploadTabLabel: "File PDF locale",
+    sampleHeading: "Estratti conto di esempio:",
+    reconciledLabel: "Saldo quadrato (scostamento 0,00)",
+    discrepancyLabel: "Scostamento di saldo rilevato",
+    exportButton: "Scarica file contabile",
+    freeTierNote: "Prime 15 righe gratis subito. Pacchetti crediti una tantum senza abbonamento mensile.",
+    sections: [
+      {
+        heading: "Privacy GDPR totale: gli estratti conto restano sul tuo computer",
+        body: "IBAN, stipendi, deleghe F24 e fornitori non vengono mai trasmessi a server esterni. LocalBankPDF analizza le coordinate PDF esclusivamente nella memoria locale del browser.",
+      },
+      {
+        heading: "Quadratura matematica automatica del saldo progressivo",
+        body: "Il motore controlla saldo iniziale + avere − dare rispetto al saldo finale prima di esportare verso Prima Nota, TeamSystem, Zucchetti, Fatture in Cloud o Excel.",
+      },
+      {
+        heading: "Riconoscimento automatico di importi 1.234,56 EUR e date GG/MM/AAAA",
+        body: "Causali bancarie su più righe, bonifici SEPA, addebiti SDD e commissioni vengono strutturati in colonne numeriche pulite pronte per la riconciliazione.",
+      },
+      {
+        heading: "Esportazione nativa in Excel (.xlsx), CSV UTF-8 BOM e SWIFT MT940",
+        body: "Scarica fogli Excel nativi o tracciati MT940 e CSV senza errori di codifica o macro manuali.",
+      },
+    ],
+    nav: {
+      converters: "Convertitori",
+      pricing: "Pacchetti Crediti",
+      library: "Archivio",
+      about: "Sicurezza GDPR",
+      signIn: "Accedi",
+    },
+    ogImage: "/og/locale-it.png",
+  },
+  sv: {
+    locale: "sv",
+    htmlLang: "sv",
+    metaTitle: "LocalBankPDF — Konvertera kontoutdrag PDF till Excel & CSV lokalt i webbläsaren",
+    metaDescription:
+      "Konvertera kontoutdrag i PDF från Swedbank, SEB, Handelsbanken och Nordea till Excel (.xlsx), CSV och MT940 helt lokalt i webbläsaren. GDPR-säkert utan uppladdning med automatisk saldokontroll.",
+    eyebrow: "0 byte uppladdade · 100% lokalt i webbläsaren · GDPR-säkert",
+    h1: "Konvertera kontoutdrag PDF till Excel och CSV — helt lokalt",
+    subtitle:
+      "Extrahera transaktioner från Swedbank, SEB, Handelsbanken och Nordea direkt i webbläsaren. Varje rad stäms av mot ingående och utgående balans innan du exporterar till Fortnox, Visma eller Excel.",
+    zeroUploadBadge: "0 byte uppladdade · Lokal webbläsarmotor aktiv",
+    dropzoneTitle: "Släpp kontoutdrag i PDF här (Ingen serveruppladdning)",
+    dropzoneHint: "Välj en eller flera lokala PDF-filer eller ladda ett exempelkontoutdrag nedan.",
+    pasteTabLabel: "Klistra in kontoutdragstext",
+    uploadTabLabel: "Lokal PDF-fil",
+    sampleHeading: "Exempelkontoutdrag:",
+    reconciledLabel: "Saldo avstämt (0,00 differens)",
+    discrepancyLabel: "Saldodifferens upptäckt",
+    exportButton: "Ladda ner bokföringsfil",
+    freeTierNote: "Första 15 raderna exporteras gratis direkt. Engångspaket med sidkrediter utan prenumeration.",
+    sections: [
+      {
+        heading: "GDPR-säker bokföring utan att ladda upp kontoutdrag i molnet",
+        body: "Bankgiro, kontonummer, löneutbetalningar och leverantörer lämnar aldrig din dator. LocalBankPDF tolkar PDF-koordinater lokalt i webbläsarens RAM-minne.",
+      },
+      {
+        heading: "Automatisk kontroll av ingående och utgående balans",
+        body: "Kontrollmotorn verifierar ingående balans + insättningar − uttag = utgående balans rad för rad så att inga avvikelser hamnar i Fortnox, Visma eEkonomi eller Bokio.",
+      },
+      {
+        heading: "Svenska kronor (SEK), ÅÅÅÅ-MM-DD och kommadecimaler",
+        body: "Belopp med svensk formatering och flerradiga Bankgiro-/Swish-texter normaliseras automatiskt till rena numeriska kolumner.",
+      },
+      {
+        heading: "Export i ett klick till Excel (.xlsx), CSV UTF-8 BOM & MT940",
+        body: "Få klara verifikationsunderlag med korrekta å, ä och ö utan krångliga Excel-makron.",
+      },
+    ],
+    nav: {
+      converters: "Konverterare",
+      pricing: "Kreditpaket",
+      library: "Arkiv",
+      about: "Säkerhet & GDPR",
+      signIn: "Logga in",
+    },
+    ogImage: "/og/locale-sv.png",
+  },
+  nb: {
+    locale: "nb",
+    htmlLang: "nb",
+    metaTitle: "LocalBankPDF — Konverter kontoutskrift PDF til Excel og CSV lokalt i nettleseren",
+    metaDescription:
+      "Konverter bankkontoutskrifter i PDF fra DNB, Nordea og SpareBank 1 til Excel (.xlsx), CSV og MT940 100% lokalt i nettleseren. GDPR-trygt uten serveropplasting og med automatisk saldokontroll.",
+    eyebrow: "0 byte lastet opp · 100% lokalt i nettleseren · GDPR-trygt",
+    h1: "Konverter kontoutskrift PDF til Excel og CSV — 100% lokalt",
+    subtitle:
+      "Trekk ut transaksjonslinjer fra DNB, Nordea, SpareBank 1 og Handelsbanken direkte i nettleseren. Hver linje avstemmes automatisk mot inngående og utgående saldo før eksport til Tripletex, Fiken eller PowerOffice.",
+    zeroUploadBadge: "0 byte lastet opp · Lokal motor aktiv",
+    dropzoneTitle: "Slipp kontoutskrift (PDF) her (Ingen opplasting til server)",
+    dropzoneHint: "Velg én eller flere lokale PDF-filer, eller last inn en eksempelkontoutskrift nedenfor.",
+    pasteTabLabel: "Lim inn tekst fra kontoutskrift",
+    uploadTabLabel: "Lokal PDF-fil",
+    sampleHeading: "Eksempelkontoutskrifter:",
+    reconciledLabel: "Saldo avstemt (0,00 avvik)",
+    discrepancyLabel: "Saldoavvik oppdaget",
+    exportButton: "Last ned regnskapsfil",
+    freeTierNote: "De første 15 linjene eksporteres gratis med én gang. Engangspakker med sidekreditter uten abonnement.",
+    sections: [
+      {
+        heading: "Null opplasting til skyen for full GDPR-sikkerhet",
+        body: "Kontonumre, KID-referanser, lønn og leverandørbetalinger forlater aldri din egen maskin. LocalBankPDF leser PDF-strukturen lokalt i nettleserminnet.",
+      },
+      {
+        heading: "Automatisk matematisk avstemming av løpende saldo",
+        body: "Verifiseringsmotoren sjekker inngående saldo + inn − ut = utgående saldo for hver linje, slik at du oppdager avvik før import til Tripletex, Fiken eller 24SevenOffice.",
+      },
+      {
+        heading: "Norske kroner (NOK), DD.MM.ÅÅÅÅ og komma-desimaler",
+        body: "AvtaleGiro, Vipps-oppgjør og lange forklaringstekster konverteres til ryddige tallkolonner klare for bankavstemming.",
+      },
+      {
+        heading: "Eksport til Excel (.xlsx), CSV UTF-8 BOM og SWIFT MT940",
+        body: "Last ned rene Excel-arbeidsbøker med riktig æ, ø og å uten manuell rydding.",
+      },
+    ],
+    nav: {
+      converters: "Konverterere",
+      pricing: "Kredittpakker",
+      library: "Arkiv",
+      about: "Sikkerhet & GDPR",
+      signIn: "Logg inn",
+    },
+    ogImage: "/og/locale-nb.png",
+  },
+  da: {
+    locale: "da",
+    htmlLang: "da",
+    metaTitle: "LocalBankPDF — Konvertér kontoudtog PDF til Excel & CSV lokalt i browseren",
+    metaDescription:
+      "Konvertér bankkontoudtog i PDF fra Danske Bank, Nordea og Jyske Bank til Excel (.xlsx), CSV og MT940 100% lokalt i browseren. GDPR-sikker uden serverupload og med automatisk saldokontrol.",
+    eyebrow: "0 bytes uploadet · 100% lokalt i browseren · GDPR-sikker",
+    h1: "Konvertér kontoudtog PDF til Excel og CSV — 100% lokalt",
+    subtitle:
+      "Udtræk posteringer fra Danske Bank, Nordea, Jyske Bank og Sydbank direkte i din browser. Hver linje afstemmes automatisk mod primo- og ultimosaldo før import i e-conomic, Dinero eller Billy.",
+    zeroUploadBadge: "0 bytes uploadet · Lokal browsermotor aktiv",
+    dropzoneTitle: "Slip kontoudtog (PDF) her (Ingen serverupload)",
+    dropzoneHint: "Vælg én eller flere lokale PDF-filer, eller indlæs et eksempelkontoudtog herunder.",
+    pasteTabLabel: "Indsæt tekst fra kontoudtog",
+    uploadTabLabel: "Lokal PDF-fil",
+    sampleHeading: "Eksempelkontoudtog:",
+    reconciledLabel: "Saldo afstemt (0,00 difference)",
+    discrepancyLabel: "Saldodifference fundet",
+    exportButton: "Download bogføringsfil",
+    freeTierNote: "De første 15 linjer eksporteres gratis med det samme. Engangspakker uden abonnement.",
+    sections: [
+      {
+        heading: "Fuld GDPR-beskyttelse uden upload af bankbilag til eksterne servere",
+        body: "Kontonumre, FIK-kort, lønudbetalinger og kundenavne bliver lokalt på din computer. LocalBankPDF udtrækker PDF-data udelukkende i browserens hukommelse.",
+      },
+      {
+        heading: "Automatisk saldokontrol fra primo til ultimo",
+        body: "Kontrolmotoren beregner primo saldo + indbetalinger − udbetalinger = ultimo saldo på hver postering før import i e-conomic, Dinero eller Uniconta.",
+      },
+      {
+        heading: "Danske kroner (DKK), DD.MM.ÅÅÅÅ og dansk kommaformat",
+        body: "Beløb som 12.450,80 DKK og posteringstekster over flere linjer normaliseres til rene numeriske kolonner med korrekt æ, ø og å.",
+      },
+      {
+        heading: "Eksport i ét klik til Excel (.xlsx), CSV UTF-8 BOM og MT940",
+        body: "Slip for skrøbelige regnearksmakroer og download klar bankafstemning på få sekunder.",
+      },
+    ],
+    nav: {
+      converters: "Konvertere",
+      pricing: "Kreditpakker",
+      library: "Arkiv",
+      about: "Sikkerhed & GDPR",
+      signIn: "Log ind",
+    },
+    ogImage: "/og/locale-da.png",
+  },
+  fi: {
+    locale: "fi",
+    htmlLang: "fi",
+    metaTitle: "LocalBankPDF — Muunna tiliote PDF Exceliksi ja CSV:ksi paikallisesti selaimessa",
+    metaDescription:
+      "Muunna OP:n, Nordean ja Danske Bankin tiliote-PDF:t Excel (.xlsx), CSV ja MT940 -muotoon 100 % paikallisesti selaimessa. GDPR-yhteensopiva ilman palvelinlatausta ja automaattisella saldotarkistuksella.",
+    eyebrow: "0 tavua lähetetty · 100 % paikallinen selainsuoritus · GDPR-valmis",
+    h1: "Muunna tiliote PDF Exceliksi ja CSV:ksi — täysin paikallisesti",
+    subtitle:
+      "Pura tapahtumarivit OP:n, Nordean, Danske Bankin ja Säästöpankin PDF-tiliotteista suoraan selaimessa. Jokainen rivi täsmäytetään alkusaldon ja loppusaldon kanssa ennen vientiä Procountoriin, Netvisoriin tai Exceliin.",
+    zeroUploadBadge: "0 tavua lähetetty · Paikallinen selainmoottori aktiivinen",
+    dropzoneTitle: "Pudota tiliote-PDF tähän (Ei palvelinlatausta)",
+    dropzoneHint: "Valitse yksi tai useampi paikallinen PDF-tiedosto tai lataa esimerkkitiliote alta.",
+    pasteTabLabel: "Liitä tiliotteen teksti",
+    uploadTabLabel: "Paikallinen PDF-tiedosto",
+    sampleHeading: "Esimerkkitiliotteet:",
+    reconciledLabel: "Saldo täsmää (erotus 0,00)",
+    discrepancyLabel: "Saldoerotus havaittu",
+    exportButton: "Lataa kirjanpitotiedosto",
+    freeTierNote: "Ensimmäiset 15 riviä maksutta heti. Kertamaksulliset sivupaketit ilman kuukausitilausta.",
+    sections: [
+      {
+        heading: "GDPR-turvallinen tiliotteen käsittely ilman pilvipalvelulähetystä",
+        body: "IBAN-tilinumerot, palkkatapahtumat ja asiakastiedot eivät koskaan poistu laitteeltasi. LocalBankPDF käsittelee PDF-koordinaatit kokonaan selaimen muistissa.",
+      },
+      {
+        heading: "Automaattinen alkusaldon ja loppusaldon täsmäytys",
+        body: "Tarkistusmoottori laskee alkusaldo + panot − otot = loppusaldo jokaiselle riville, jotta virheet löytyvät ennen vientiä Procountoriin, Netvisoriin, Fennoaan tai Exceliin.",
+      },
+      {
+        heading: "Suomalaiset eurosummat (1.234,56 EUR), viitenumerot ja PP.KK.VVVV",
+        body: "Moniriviset maksunsaajatiedot, SEPA-tilisiirrot ja pilkkudesimaalit muunnetaan siisteiksi numeerisiksi sarakkeiksi ääkköset (ä, ö) säilyttäen.",
+      },
+      {
+        heading: "Suora vienti Excel (.xlsx), UTF-8 BOM CSV ja SWIFT MT940 -muotoon",
+        body: "Lataa valmiit kirjanpitotiedostot yhdellä napsautuksella ilman manuaalista kopiointia.",
+      },
+    ],
+    nav: {
+      converters: "Muuntimet",
+      pricing: "Krediittipaketit",
+      library: "Arkisto",
+      about: "Tietoturva & GDPR",
+      signIn: "Kirjaudu",
+    },
+    ogImage: "/og/locale-fi.png",
+  },
   ja: {
     locale: "ja",
     htmlLang: "ja",
@@ -228,53 +659,6 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
       signIn: "ログイン",
     },
     ogImage: "/og/locale-ja.png",
-  },
-  es: {
-    locale: "es",
-    htmlLang: "es",
-    metaTitle: "LocalBankPDF — Convertir Extractos Bancarios PDF a Excel, CSV y OFX Localmente",
-    metaDescription:
-      "Convierte extractos bancarios PDF a Excel, CSV, QuickBooks, Xero y OFX 100 % localmente en tu navegador sin subir archivos al servidor y con verificación automática de saldos.",
-    eyebrow: "0 Bytes Subidos · Procesamiento 100 % Local · Privacidad RGPD",
-    h1: "Convierte Extractos Bancarios PDF a Excel y CSV Directamente en tu Navegador",
-    subtitle:
-      "Extrae movimientos bancarios con precisión contable sin enviar tus PDFs a la nube. Verifica saldo inicial, débitos, créditos y saldo final antes de exportar.",
-    zeroUploadBadge: "0 Bytes Subidos · Motor Local Activo",
-    dropzoneTitle: "Arrastra tu extracto bancario PDF aquí (Sin subir al servidor)",
-    dropzoneHint: "Selecciona uno o varios archivos PDF locales o carga un extracto de ejemplo.",
-    pasteTabLabel: "Pegar texto del extracto",
-    uploadTabLabel: "Archivo PDF local",
-    sampleHeading: "Extractos de ejemplo:",
-    reconciledLabel: "Saldo conciliado (diferencia 0,00)",
-    discrepancyLabel: "Diferencia de saldo detectada",
-    exportButton: "Descargar archivo contable",
-    freeTierNote: "Primeras 15 filas gratis al instante. Paquetes de créditos de pago único sin suscripción.",
-    sections: [
-      {
-        heading: "Cero subida al servidor para máxima confidencialidad bancaria",
-        body: "Tus extractos bancarios nunca abandonan tu dispositivo. LocalBankPDF procesa las coordenadas del PDF en tu navegador para proteger IBANs, nóminas y proveedores.",
-      },
-      {
-        heading: "Verificación matemática de saldo acumulado fila por fila",
-        body: "Comprueba automáticamente saldo inicial más abonos menos cargos frente al saldo final antes de importar en tu software contable.",
-      },
-      {
-        heading: "Formatos europeos, estadounidenses y latinoamericanos",
-        body: "Detecta automáticamente separadores decimales (1.234,56 o 1,234.56) y fechas DD/MM/AAAA o MM/DD/AAAA.",
-      },
-      {
-        heading: "Exportación directa a Excel, CSV, QuickBooks, Xero y OFX 2.2",
-        body: "Genera archivos listos para conciliación bancaria sin limpiar columnas manualmente.",
-      },
-    ],
-    nav: {
-      converters: "Conversores",
-      pricing: "Créditos",
-      library: "Biblioteca",
-      about: "Seguridad",
-      signIn: "Acceder",
-    },
-    ogImage: "/og/locale-es.png",
   },
   pt: {
     locale: "pt",
