@@ -306,6 +306,11 @@ CONVERTER_SPECS = [
     ("itau-extrato-pdf-to-ofx", "Itau Empresas", "Itau Extrato PDF to OFX & Excel", "BRL", "OFX 2.2 · XLSX", "Brazil · PIX, Boleto & TED Reconciled"),
     ("bradesco-extrato-pdf-to-excel", "Bradesco Empresas", "Bradesco Extrato PDF to Excel", "BRL", "EXCEL · OFX", "Brazil · Net Empresa BRL Balance Audit"),
     ("nubank-fatura-pdf-to-csv", "Nubank (BR)", "Nubank Fatura & Extrato PDF to CSV", "BRL", "CSV · OFX", "Brazil · Nubank PJ & Fatura Local Export"),
+    ("pdf-to-qfx-quicken-converter", "Quicken QFX", "Bank Statement PDF to Quicken QFX", "USD", "QFX · OFX", "US & Canada · Quicken Web Connect Local"),
+    ("pdf-to-qif-iif-converter", "QIF & QB IIF", "Bank Statement PDF to QIF & QB IIF", "USD", "IIF · QIF", "QuickBooks Desktop Balanced TRNS/SPL"),
+    ("credit-card-statement-pdf-to-excel", "Credit Cards", "Credit Card Statement PDF to Excel", "USD", "EXCEL · CSV", "Amex · Chase · Capital One Expense Ledger"),
+    ("swiss-ubs-postfinance-pdf-to-excel", "Swiss UBS CHF", "Swiss UBS & PostFinance PDF to Excel", "CHF", "EXCEL · BEXIO", "Switzerland · CHF Apostrophe Balance Audit"),
+    ("pdf-to-tally-xml-converter", "TallyPrime XML", "Bank Statement PDF to Tally XML", "USD", "TALLY XML", "TallyPrime Balanced Receipt/Payment Vouchers"),
 ]
 
 

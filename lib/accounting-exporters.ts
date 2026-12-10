@@ -35,6 +35,24 @@ export const EXPORT_FORMAT_META: Record<
     badge: "US / CA",
     description: "Structured QuickBooks Desktop & Online Web Connect bank transaction file.",
   },
+  quicken_qfx: {
+    label: "Quicken Web Connect (.qfx)",
+    ext: "qfx",
+    badge: "US / CA",
+    description: "Quicken Classic & Simplifi Web Connect OFX-QFX file with INTU.BID header.",
+  },
+  quicken_qif: {
+    label: "Quicken Interchange (.qif)",
+    ext: "qif",
+    badge: "Quicken / GnuCash",
+    description: "Classic !Type:Bank Quicken QIF ledger for legacy Quicken, MoneyDance, and GnuCash.",
+  },
+  quickbooks_iif: {
+    label: "QuickBooks Desktop (.iif)",
+    ext: "iif",
+    badge: "QB Desktop",
+    description: "Tab-delimited balanced TRNS/SPL/ENDTRNS journal ready for QuickBooks Desktop IIF import.",
+  },
   xero_csv: {
     label: "Xero Bank Statement CSV",
     ext: "csv",
@@ -76,6 +94,12 @@ export const EXPORT_FORMAT_META: Record<
     ext: "ofx",
     badge: "Brazil / Global",
     description: "Open Financial Exchange 2.2 XML for Conta Azul, Omie, GnuCash, and ERP imports.",
+  },
+  tally_xml: {
+    label: "TallyPrime XML (.xml)",
+    ext: "xml",
+    badge: "Tally / Global",
+    description: "TallyPrime & Tally ERP 9 Accounting Voucher XML with balanced Bank & Suspense ledgers.",
   },
 };
 
@@ -505,8 +529,105 @@ export function generateAccountingExport(
     };
   }
 
-  // OFX 2.2 or QuickBooks QBO
+  if (format === "quicken_qif") {
+    const qifLines: string[] = ["!Type:Bank"];
+    for (const tx of rows) {
+      const m = tx.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const qDate = m ? `${m[2]}/${m[3]}/${m[1]}` : tx.date;
+      qifLines.push(`D${qDate}`);
+      qifLines.push(`T${tx.amount.toFixed(2)}`);
+      qifLines.push(`P${tx.description.replace(/\r?\n/g, " ").slice(0, 64)}`);
+      if (tx.reference) qifLines.push(`N${tx.reference.slice(0, 24)}`);
+      qifLines.push(`M${tx.description.replace(/\r?\n/g, " ").slice(0, 120)}`);
+      qifLines.push("^");
+    }
+    return {
+      filename: `${safeBase}.qif`,
+      mimeType: "application/qif",
+      content: qifLines.join("\r\n") + "\r\n",
+      formatLabel: meta.label,
+    };
+  }
+
+  if (format === "quickbooks_iif") {
+    const iifLines: string[] = [
+      "!TRNS\tTRNSID\tTRNSTYPE\tDATE\tACCNT\tNAME\tAMOUNT\tDOCNUM\tMEMO",
+      "!SPL\tSPLID\tTRNSTYPE\tDATE\tACCNT\tNAME\tAMOUNT\tDOCNUM\tMEMO",
+      "!ENDTRNS",
+    ];
+    rows.forEach((tx, idx) => {
+      const m = tx.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const usDate = m ? `${m[2]}/${m[3]}/${m[1]}` : tx.date;
+      const trnsType = tx.amount >= 0 ? "DEPOSIT" : "CHECK";
+      const cleanDesc = tx.description.replace(/[\t\r\n]+/g, " ").slice(0, 64);
+      const ref = tx.reference.replace(/[\t\r\n]+/g, " ").slice(0, 24);
+      const amt = tx.amount.toFixed(2);
+      const offsetAmt = (-tx.amount).toFixed(2);
+      iifLines.push(`TRNS\t${idx + 1}\t${trnsType}\t${usDate}\tChecking\t${cleanDesc.slice(0, 32)}\t${amt}\t${ref}\t${cleanDesc}`);
+      iifLines.push(`SPL\t${idx + 1}\t${trnsType}\t${usDate}\tUncategorized\t${cleanDesc.slice(0, 32)}\t${offsetAmt}\t${ref}\t${cleanDesc}`);
+      iifLines.push("ENDTRNS");
+    });
+    return {
+      filename: `${safeBase}-quickbooks.iif`,
+      mimeType: "text/plain;charset=utf-8",
+      content: iifLines.join("\r\n") + "\r\n",
+      formatLabel: meta.label,
+    };
+  }
+
+  if (format === "tally_xml") {
+    const vouchers = rows
+      .map((tx) => {
+        const d8 = formatIsoToYyyymmdd(tx.date);
+        const vType = tx.amount >= 0 ? "Receipt" : "Payment";
+        const absAmt = Math.abs(tx.amount).toFixed(2);
+        const bankIsDeemedPos = tx.amount >= 0 ? "Yes" : "No";
+        const bankSigned = tx.amount >= 0 ? `-${absAmt}` : absAmt;
+        const offsetIsDeemedPos = tx.amount >= 0 ? "No" : "Yes";
+        const offsetSigned = tx.amount >= 0 ? absAmt : `-${absAmt}`;
+        return `        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <VOUCHER VCHTYPE="${vType}" ACTION="Create">
+            <DATE>${d8}</DATE>
+            <VOUCHERTYPENAME>${vType}</VOUCHERTYPENAME>
+            <VOUCHERNUMBER>${xmlEscape(tx.reference)}</VOUCHERNUMBER>
+            <NARRATION>${xmlEscape(tx.description)}</NARRATION>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>Bank Account</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>${bankIsDeemedPos}</ISDEEMEDPOSITIVE>
+              <AMOUNT>${bankSigned}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>Suspense Account</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>${offsetIsDeemedPos}</ISDEEMEDPOSITIVE>
+              <AMOUNT>${offsetSigned}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+          </VOUCHER>
+        </TALLYMESSAGE>`;
+      })
+      .join("\n");
+    const tallyDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<ENVELOPE>
+  <HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>
+  <BODY>
+    <IMPORTDATA>
+      <REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC>
+      <REQUESTDATA>
+${vouchers}
+      </REQUESTDATA>
+    </IMPORTDATA>
+  </BODY>
+</ENVELOPE>`;
+    return {
+      filename: `${safeBase}-tally.xml`,
+      mimeType: "application/xml;charset=utf-8",
+      content: tallyDoc,
+      formatLabel: meta.label,
+    };
+  }
+
+  // OFX 2.2, QuickBooks QBO, or Quicken QFX
   const isQbo = format === "quickbooks_qbo";
+  const isQfx = format === "quicken_qfx";
   const dtStart = formatIsoToYyyymmdd(rows[0]?.date || "2026-11-01") + "000000";
   const dtEnd = formatIsoToYyyymmdd(rows[rows.length - 1]?.date || "2026-11-30") + "235959";
   const acctId = statement.accountHint.replace(/[^A-Z0-9]/gi, "").slice(0, 22) || "000123456789";
@@ -532,7 +653,7 @@ export function generateAccountingExport(
     <SONRS>
       <STATUS><CODE>0</CODE><SEVERITY>INFO</SEVERITY></STATUS>
       <DTSERVER>${dtEnd}</DTSERVER>
-      <LANGUAGE>ENG</LANGUAGE>${isQbo ? "\n      <INTU.BID>3000</INTU.BID>" : ""}
+      <LANGUAGE>ENG</LANGUAGE>${isQbo || isQfx ? "\n      <INTU.BID>3000</INTU.BID>" : ""}
     </SONRS>
   </SIGNONMSGSRSV1>
   <BANKMSGSRSV1>
@@ -560,9 +681,10 @@ ${txXml}
   </BANKMSGSRSV1>
 </OFX>`;
 
+  const ext = isQbo ? "qbo" : isQfx ? "qfx" : "ofx";
   return {
-    filename: `${safeBase}.${isQbo ? "qbo" : "ofx"}`,
-    mimeType: isQbo ? "application/vnd.intu.qbo" : "application/x-ofx",
+    filename: `${safeBase}.${ext}`,
+    mimeType: isQbo ? "application/vnd.intu.qbo" : isQfx ? "application/vnd.intu.qfx" : "application/x-ofx",
     content: ofxXml,
     formatLabel: meta.label,
   };

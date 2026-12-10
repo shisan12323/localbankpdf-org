@@ -6,13 +6,17 @@ export type ExportFormatId =
   | "csv"
   | "quickbooks_csv"
   | "quickbooks_qbo"
+  | "quicken_qfx"
+  | "quicken_qif"
+  | "quickbooks_iif"
   | "xero_csv"
   | "datev_extf"
   | "mt940_sta"
   | "french_fec"
   | "freee_csv"
   | "yayoi_csv"
-  | "ofx_22";
+  | "ofx_22"
+  | "tally_xml";
 
 export interface PdfTextItem {
   str: string;
