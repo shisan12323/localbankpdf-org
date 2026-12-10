@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { getAccountingComplianceProfile } from "@/lib/country-accounting-compliance";
 import { getConverterRichContent } from "@/lib/converter-inner-content";
 import { CONVERTER_PRESETS, getPresetBySlug } from "@/lib/converter-presets";
 import { CREDIT_PACKS, SITE_CONFIG } from "@/lib/site-config";
@@ -59,6 +60,7 @@ export default async function ConverterPresetPage({
   if (!preset) notFound();
 
   const rich = getConverterRichContent(preset, Math.max(0, presetIndex));
+  const compliance = getAccountingComplianceProfile(preset);
   const relatedSame = CONVERTER_PRESETS.filter(
     (p) => p.slug !== preset.slug && (p.category === preset.category || p.region === preset.region)
   );
@@ -309,6 +311,46 @@ export default async function ConverterPresetPage({
       </section>
 
       {orderedCoreSections}
+
+      {/* Jurisdiction Privacy & Statutory Bookkeeping Compliance Card */}
+      <section className="lb-section">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
+          <h2 className="lb-section-title" style={{ margin: 0 }}>{compliance.heading}</h2>
+          <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "#ecfdf5", color: "#047857", border: "1px solid #a7f3d0" }}>
+            {compliance.statuteBadge}
+          </span>
+        </div>
+        <p style={{ color: "var(--lb-ink-muted)", fontSize: 15, lineHeight: 1.65, maxWidth: 860, margin: "0 0 18px" }}>
+          {compliance.summary}
+        </p>
+        <div className="lb-grid-2" style={{ gap: 16 }}>
+          {compliance.rules.map((r) => (
+            <article key={r.code} className="lb-card" style={{ borderLeft: "4px solid #047857", padding: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, padding: "2px 8px", borderRadius: 6, background: "#ecfdf5", color: "#065f46", fontFamily: "monospace" }}>
+                  {r.code}
+                </span>
+                <h3 style={{ margin: 0, fontSize: 15.5, color: "var(--lb-ink)" }}>{r.title}</h3>
+              </div>
+              <p style={{ margin: 0, fontSize: 13.8, color: "var(--lb-ink-muted)", lineHeight: 1.55 }}>{r.detail}</p>
+            </article>
+          ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14, marginTop: 16 }}>
+          <div className="lb-card" style={{ background: "#f8fafc", padding: 14 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#475569" }}>Statutory Retention Law</div>
+            <div style={{ fontSize: 13.5, color: "var(--lb-ink)", marginTop: 4, lineHeight: 1.5 }}>{compliance.retentionLaw}</div>
+          </div>
+          <div className="lb-card" style={{ background: "#f8fafc", padding: 14 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#475569" }}>Supported Accounting Schema</div>
+            <div style={{ fontSize: 13.5, color: "var(--lb-ink)", marginTop: 4, lineHeight: 1.5 }}>{compliance.importSchema}</div>
+          </div>
+          <div className="lb-card" style={{ background: "#ecfdf5", borderColor: "#a7f3d0", padding: 14 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", color: "#065f46" }}>Data Privacy Posture ({compliance.jurisdiction})</div>
+            <div style={{ fontSize: 13.5, color: "#064e3b", marginTop: 4, lineHeight: 1.5 }}>{compliance.privacyPosture}</div>
+          </div>
+        </div>
+      </section>
 
       {/* Capabilities vs Honest Boundaries */}
       <section className="lb-section">
