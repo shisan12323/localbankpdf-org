@@ -562,7 +562,8 @@ export function BankConverterStudio({
             >
               <option value="auto">Auto-Detect ({parsed.regionDetected.toUpperCase()})</option>
               <option value="eu">EU (1.234,56 · DD.MM.YYYY)</option>
-              <option value="us">US / UK (1,234.56 · MM/DD/YYYY)</option>
+              <option value="us">US / Canada (1,234.56 · MM/DD/YYYY)</option>
+              <option value="uk">UK (1,234.56 · DD/MM/YYYY)</option>
               <option value="jp">Japan (¥12,340 · YYYY/MM/DD)</option>
               <option value="br">Brazil (R$ 1.234,56 · DD/MM/YYYY)</option>
             </select>

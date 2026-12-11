@@ -590,10 +590,13 @@ export function generateAccountingExport(
   if (format === "uk_hmrc_mtd_csv") {
     const header = "Date,Description,Reference,HMRC Tax Quarter,Income (GBP),Allowable Expense (GBP),Net Cashflow,Reconciled";
     const getUkQuarter = (iso: string) => {
-      const m = Number(iso.slice(5, 7)) || 1;
-      if (m >= 4 && m <= 6) return "Q1 (6 Apr - 5 Jul)";
-      if (m >= 7 && m <= 9) return "Q2 (6 Jul - 5 Oct)";
-      if (m >= 10 && m <= 12) return "Q3 (6 Oct - 5 Jan)";
+      const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const m = match ? Number(match[2]) : Number(iso.slice(5, 7)) || 1;
+      const d = match ? Number(match[3]) : Number(iso.slice(8, 10)) || 1;
+      const mmdd = m * 100 + d;
+      if (mmdd >= 406 && mmdd <= 705) return "Q1 (6 Apr - 5 Jul)";
+      if (mmdd >= 706 && mmdd <= 1005) return "Q2 (6 Jul - 5 Oct)";
+      if (mmdd >= 1006 || mmdd <= 105) return "Q3 (6 Oct - 5 Jan)";
       return "Q4 (6 Jan - 5 Apr)";
     };
     const body = rows.map((tx) =>

@@ -70,8 +70,20 @@ function formatBalForRegion(val: number, region: ResolvedRegion): string {
 
 function buildSampleStatement(seed: PresetSeed): string {
   const currPrefix =
-    seed.currency === "JPY" ? "¥" : seed.currency === "BRL" ? "R$ " : seed.currency === "USD" ? "$" : seed.currency === "GBP" ? "£" : "";
-  const currSuffix = seed.currency === "EUR" ? " EUR" : "";
+    seed.currency === "JPY"
+      ? "¥"
+      : seed.currency === "BRL"
+      ? "R$ "
+      : seed.currency === "CAD"
+      ? "C$"
+      : seed.currency === "INR"
+      ? "₹"
+      : seed.currency === "USD"
+      ? "$"
+      : seed.currency === "GBP"
+      ? "£"
+      : "";
+  const currSuffix = seed.currency === "EUR" || seed.currency === "CHF" ? ` ${seed.currency}` : "";
 
   let running = seed.openBal;
   const openLabel =
@@ -332,7 +344,7 @@ const PRESET_SEEDS: PresetSeed[] = [
     bankName: "Xero Bank Statement",
     country: "UK, Australia & Global",
     currency: "GBP",
-    region: "us",
+    region: "uk",
     defaultFormat: "xero_csv",
     coreKeyword: "Bank Statement PDF to Xero Bank CSV Converter",
     subKeyword: "Exact Xero *Date *Amount Payee Headers",
@@ -340,11 +352,11 @@ const PRESET_SEEDS: PresetSeed[] = [
     ibanOrAcct: "GB29 NWBK 6016 1331 9268 19",
     openBal: 19240.0,
     rows: [
-      ["11/03/2026", "FASTER PAYMENT THAMES CONSULTING", 4850.0],
-      ["11/07/2026", "DIRECT DEBIT HMRC VAT PAYMENT", -1920.5],
-      ["11/12/2026", "CARD PAYMENT TFL BUSINESS TRAVEL", -84.2],
-      ["11/18/2026", "FASTER PAYMENT BRISTOL TECH LTD", 3120.0],
-      ["11/25/2026", "DIRECT DEBIT BT BUSINESS FIBRE", -65.3],
+      ["03/11/2026", "FASTER PAYMENT THAMES CONSULTING", 4850.0],
+      ["07/11/2026", "DIRECT DEBIT HMRC VAT PAYMENT", -1920.5],
+      ["12/11/2026", "CARD PAYMENT TFL BUSINESS TRAVEL", -84.2],
+      ["18/11/2026", "FASTER PAYMENT BRISTOL TECH LTD", 3120.0],
+      ["25/11/2026", "DIRECT DEBIT BT BUSINESS FIBRE", -65.3],
     ],
     reconciliationNote: "Formats exact mandatory Xero headers (*Date, *Amount, Payee, Description, Reference, Check Number) so Xero accepts the file on the first upload.",
   },
@@ -603,7 +615,7 @@ const PRESET_SEEDS: PresetSeed[] = [
     bankName: "Barclays",
     country: "United Kingdom",
     currency: "GBP",
-    region: "us",
+    region: "uk",
     defaultFormat: "xero_csv",
     coreKeyword: "Barclays Statement PDF to CSV & Xero Converter",
     subKeyword: "Barclays UK Business Money Out / Money In",
@@ -611,11 +623,11 @@ const PRESET_SEEDS: PresetSeed[] = [
     ibanOrAcct: "20-45-14 83920144",
     openBal: 22480.0,
     rows: [
-      ["11/03/2026", "GIRO RECEIVED LONDON STUDIO LTD", 6250.0],
-      ["11/07/2026", "DIRECT DEBIT HMRC CORPORATION TAX", -2840.0],
-      ["11/12/2026", "CARD PAYMENT TRAINLINE BUSINESS", -112.5],
-      ["11/19/2026", "FASTER PAYMENT MANCHESTER MEDIA", 3900.0],
-      ["11/26/2026", "BARCLAYS BUSINESS ACCOUNT FEE", -8.5],
+      ["03/11/2026", "GIRO RECEIVED LONDON STUDIO LTD", 6250.0],
+      ["07/11/2026", "DIRECT DEBIT HMRC CORPORATION TAX", -2840.0],
+      ["12/11/2026", "CARD PAYMENT TRAINLINE BUSINESS", -112.5],
+      ["19/11/2026", "FASTER PAYMENT MANCHESTER MEDIA", 3900.0],
+      ["26/11/2026", "BARCLAYS BUSINESS ACCOUNT FEE", -8.5],
     ],
     reconciliationNote: "Maps Barclays Money Out and Money In columns into signed GBP amounts verified against Start Balance and End Balance.",
   },
@@ -625,7 +637,7 @@ const PRESET_SEEDS: PresetSeed[] = [
     bankName: "HSBC",
     country: "United Kingdom & Global",
     currency: "GBP",
-    region: "us",
+    region: "uk",
     defaultFormat: "xlsx",
     coreKeyword: "HSBC Bank Statement PDF to Excel & Xero Converter",
     subKeyword: "HSBC Business Paid Out / Paid In Extraction",
@@ -633,11 +645,11 @@ const PRESET_SEEDS: PresetSeed[] = [
     ibanOrAcct: "40-11-18 61294830",
     openBal: 31620.4,
     rows: [
-      ["11/02/2026", "CR EDINBURGH DIGITAL PARTNERS", 7400.0],
-      ["11/06/2026", "DD CLOUDFLARE LONDON PRO", -195.0],
-      ["11/13/2026", "BP SUPPLIER INVOICE UK-551", -3120.4],
-      ["11/21/2026", "CR CAMBRIDGE BIOTECH ADVISORY", 4850.0],
-      ["11/28/2026", "DR HSBC MONTHLY CHARGES", -10.0],
+      ["02/11/2026", "CR EDINBURGH DIGITAL PARTNERS", 7400.0],
+      ["06/11/2026", "DD CLOUDFLARE LONDON PRO", -195.0],
+      ["13/11/2026", "BP SUPPLIER INVOICE UK-551", -3120.4],
+      ["21/11/2026", "CR CAMBRIDGE BIOTECH ADVISORY", 4850.0],
+      ["28/11/2026", "DR HSBC MONTHLY CHARGES", -10.0],
     ],
     reconciliationNote: "Cleanly handles HSBC UK CR/DR/BP/DD payment codes and verifies Balance Brought Forward to Balance Carried Forward.",
   },
@@ -917,7 +929,7 @@ const PRESET_SEEDS: PresetSeed[] = [
     bankName: "UK HMRC MTD ITSA Bridging (Barclays / Lloyds / NatWest / Monzo)",
     country: "United Kingdom (UK)",
     currency: "GBP",
-    region: "us",
+    region: "uk",
     defaultFormat: "uk_hmrc_mtd_csv",
     coreKeyword: "UK HMRC MTD Bank Statement PDF to Excel Bridging Converter",
     subKeyword: "Making Tax Digital (MTD ITSA April 2026) Bank PDF to CSV",

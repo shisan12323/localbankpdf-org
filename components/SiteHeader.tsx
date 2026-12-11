@@ -15,13 +15,17 @@ interface HeaderUser {
 
 const BANK_NAV_LINKS: [string, string][] = [
   ["/converters/bank-statement-pdf-to-excel", "Bank Statement PDF to Excel"],
+  ["/converters/uk-hmrc-mtd-bank-statement-to-excel", "UK HMRC MTD Bridging CSV (2026)"],
+  ["/converters/us-schedule-c-tax-deduction-csv", "US IRS Schedule C Tax CSV"],
+  ["/converters/canada-cra-tax-audit-bank-pdf-to-excel", "Canada CRA CAD PDF to Excel"],
   ["/converters/pdf-to-datev-extf-converter", "PDF to DATEV EXTF (Germany)"],
   ["/converters/pdf-to-mt940-sta-converter", "PDF to MT940 (.sta) SWIFT"],
   ["/converters/pdf-to-french-fec-converter", "PDF to French FEC Accounting"],
+  ["/converters/swiss-ubs-postfinance-pdf-to-excel", "Swiss UBS & PostFinance CHF"],
+  ["/converters/pdf-to-tally-xml-converter", "PDF to TallyPrime XML"],
+  ["/converters/pdf-to-qfx-quicken-converter", "PDF to Quicken QFX"],
+  ["/converters/pdf-to-qif-iif-converter", "PDF to QIF & QuickBooks IIF"],
   ["/converters/pdf-to-freee-yayoi-csv", "PDF to Japan freee & Yayoi CSV"],
-  ["/converters/pdf-to-ofx-brazil-converter", "PDF to OFX (Brazil / Global)"],
-  ["/converters/sparkasse-kontoauszug-pdf-to-datev", "Sparkasse Kontoauszug to DATEV"],
-  ["/converters/chase-bank-statement-pdf-to-excel", "Chase Statement PDF to Excel"],
 ];
 
 export function SiteHeader({ activeLocale }: { activeLocale?: SupportedLocale }) {

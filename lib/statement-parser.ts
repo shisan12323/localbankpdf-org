@@ -1,5 +1,5 @@
-export type RegionFormat = "auto" | "eu" | "us" | "jp" | "br";
-export type ResolvedRegion = "eu" | "us" | "jp" | "br";
+export type RegionFormat = "auto" | "eu" | "us" | "uk" | "jp" | "br";
+export type ResolvedRegion = "eu" | "us" | "uk" | "jp" | "br";
 
 export type ExportFormatId =
   | "xlsx"
@@ -187,11 +187,14 @@ export function detectRegionFromText(text: string): ResolvedRegion {
   if (/R\$|BRL|Ita[uú]|Bradesco|Nubank|PIX|Extrato|Saldo Anterior/i.test(text)) {
     return "br";
   }
+  if (/GBP|£|Barclays|HSBC UK|Lloyds|NatWest|Monzo|HMRC|Faster Payment|Sort\s*Code|\bSORT\s*\d{2}-\d{2}-\d{2}|\bGB\d{2}\s*[A-Z]{4}/i.test(text)) {
+    return "uk";
+  }
   const euNumberHits = (text.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g) || []).length;
   const usNumberHits = (text.match(/\d{1,3}(?:,\d{3})*\.\d{2}/g) || []).length;
   if (
     euNumberHits > usNumberHits ||
-    /EUR|PLN|SEK|NOK|DKK|IBAN|Kontostand|Relev[eé]|Sparkasse|BNP|DATEV|Wyci[aą]g|Bankafschrift|Estratto|Kontoutdrag|Kontoutskrift|Kontoudtog|Tiliote|Extracto/i.test(
+    /EUR|PLN|SEK|NOK|DKK|CHF|IBAN|Kontostand|Relev[eé]|Sparkasse|BNP|DATEV|Wyci[aą]g|Bankafschrift|Estratto|Kontoutdrag|Kontoutskrift|Kontoudtog|Tiliote|Extracto/i.test(
       text
     )
   ) {
@@ -203,7 +206,10 @@ export function detectRegionFromText(text: string): ResolvedRegion {
 export function detectCurrencyFromText(text: string, region: ResolvedRegion): string {
   if (/JPY|¥/i.test(text)) return "JPY";
   if (/BRL|R\$/i.test(text)) return "BRL";
-  if (/GBP|£|Barclays|HSBC UK/i.test(text)) return "GBP";
+  if (/\bINR\b|₹|\bRs\.?\s?\d/i.test(text)) return "INR";
+  if (/\bCAD\b|C\$|CA\$|INTERAC|CRA GST\/HST/i.test(text)) return "CAD";
+  if (/\bAUD\b|A\$|AU\$/i.test(text)) return "AUD";
+  if (/GBP|£|Barclays|HSBC UK|HMRC/i.test(text)) return "GBP";
   if (/CHF/i.test(text)) return "CHF";
   if (/\bPLN\b|zł/i.test(text)) return "PLN";
   if (/\bSEK\b/i.test(text)) return "SEK";
@@ -213,6 +219,7 @@ export function detectCurrencyFromText(text: string, region: ResolvedRegion): st
   if (/USD|\$/i.test(text)) return "USD";
   if (region === "jp") return "JPY";
   if (region === "br") return "BRL";
+  if (region === "uk") return "GBP";
   if (region === "eu") return "EUR";
   return "USD";
 }
@@ -220,7 +227,7 @@ export function detectCurrencyFromText(text: string, region: ResolvedRegion): st
 export function parseRegionalNumber(raw: string, region: ResolvedRegion): number | null {
   let cleaned = raw
     .trim()
-    .replace(/[€$£¥]|R\$|zł|\bkr\b|EUR|USD|GBP|JPY|BRL|CHF|PLN|SEK|NOK|DKK/gi, "")
+    .replace(/(?:CA|AU|C|A|R)\$|[€$£¥₹]|zł|\bRs\.?|\bkr\b|EUR|USD|GBP|CAD|AUD|INR|JPY|BRL|CHF|PLN|SEK|NOK|DKK/gi, "")
     .replace(/['’\s\u00a0]+/g, "");
   if (!cleaned) return null;
 
@@ -285,7 +292,7 @@ export function normalizeDate(raw: string, region: ResolvedRegion): string {
     if (region === "us" && a <= 12 && b <= 31) {
       return `${year}-${String(a).padStart(2, "0")}-${String(b).padStart(2, "0")}`;
     }
-    // EU / BR: DD/MM/YYYY
+    // EU / UK / BR: DD/MM/YYYY
     return `${year}-${String(b).padStart(2, "0")}-${String(a).padStart(2, "0")}`;
   }
 
@@ -348,7 +355,7 @@ export function extractLinesFromPdfItems(items: PdfTextItem[]): { lines: { text:
 
 const DATE_LINE_REGEX = /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s+(.+)$/;
 // Supports dot/comma/space/NBSP/apostrophe thousands separators (Nordic/Polish/French/Swiss/EU/US)
-const NUMBER_TOKEN_REGEX = /(?:[+-]\s*)?(?:R\$\s*|[€$£¥]\s*)?\(?\d{1,3}(?:(?:[.,'’]| |\u00a0)\d{3})*(?:[.,]\d{2})?\)?(?:-)?/g;
+const NUMBER_TOKEN_REGEX = /(?:[+-]\s*)?(?:(?:CA|AU|C|A|R)\$\s*|[€$£¥₹]\s*)?\(?\d{1,3}(?:(?:[.,'’]| |\u00a0)\d{3})*(?:[.,]\d{2})?\)?(?:-)?/g;
 
 function extractTrailingAmounts(rest: string, region: ResolvedRegion): {
   description: string;

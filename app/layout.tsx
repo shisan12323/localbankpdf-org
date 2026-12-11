@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import Script from "next/script";
 import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { GoogleTranslateDomGuard } from "@/components/GoogleTranslateDomGuard";
@@ -33,7 +35,10 @@ export const metadata: Metadata = {
   description:
     "Convert bank statement PDFs into Excel, CSV, QuickBooks QBO, Xero, DATEV EXTF, MT940, French FEC, freee, Yayoi, and OFX 2.2 locally in your browser with zero server upload.",
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
   },
   openGraph: {
     siteName: SITE_CONFIG.brandName,
@@ -46,10 +51,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const hdrs = await headers();
+  const htmlLang = hdrs.get("x-site-locale") || "en";
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
   return (
-    <html lang="en" className={`${lbDisplay.variable} ${lbSans.variable} ${lbMono.variable}`}>
+    <html lang={htmlLang} className={`${lbDisplay.variable} ${lbSans.variable} ${lbMono.variable}`}>
       <body>
+        {gaId ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="lb-ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId}');`}
+            </Script>
+          </>
+        ) : null}
         <GoogleTranslateDomGuard />
         <SiteHeader />
         <main>{children}</main>

@@ -7,6 +7,7 @@ import { GovTaxCalloutBanner } from "@/components/GovTaxCalloutBanner";
 import { getAccountingComplianceProfile } from "@/lib/country-accounting-compliance";
 import { getConverterRichContent } from "@/lib/converter-inner-content";
 import { CONVERTER_PRESETS, getPresetBySlug } from "@/lib/converter-presets";
+import { EU_CONVERTER_HREFLANG_MAP } from "@/lib/eu-localized-converters";
 import { CREDIT_PACKS, SITE_CONFIG } from "@/lib/site-config";
 
 export function generateStaticParams() {
@@ -27,6 +28,7 @@ export async function generateMetadata({
     description: preset.metaDescription,
     alternates: {
       canonical: `/converters/${preset.slug}`,
+      ...(preset.slug === "bank-statement-pdf-to-excel" ? { languages: EU_CONVERTER_HREFLANG_MAP } : {}),
     },
     openGraph: {
       title: preset.title,

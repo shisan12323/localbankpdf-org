@@ -75,7 +75,7 @@ export function AuthClient() {
             onClick={() => setMode("register")}
           >
             <UserPlus size={15} />
-            <span>Create Account (+10 Credits)</span>
+            <span>Create Account (+2 Free Credits)</span>
           </button>
         </div>
 
@@ -123,7 +123,7 @@ export function AuthClient() {
           </div>
 
           <button type="submit" className="lb-btn-primary" disabled={busy}>
-            {busy ? "Processing..." : mode === "login" ? "Sign In to Vault" : "Create Vault Account"}
+            <span>{busy ? "Processing..." : mode === "login" ? "Sign In to Vault" : "Create Vault Account"}</span>
           </button>
         </form>
       </div>
@@ -149,7 +149,7 @@ export function AuthClient() {
             disabled={busy}
             onClick={() => void startGuest()}
           >
-            Start Instant Guest Vault (+10 Free Credits)
+            <span>Start Instant Guest Vault (+2 Free Credits)</span>
           </button>
         </div>
       </div>

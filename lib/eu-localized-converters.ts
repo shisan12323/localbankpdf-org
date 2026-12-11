@@ -2410,7 +2410,7 @@ export function getEuLocalizedConverterByLocale(locale: SupportedLocale): EuLoca
 }
 
 export const EU_CONVERTER_HREFLANG_MAP: Record<string, string> = {
-  "x-default": "/",
-  en: "/",
+  "x-default": "/converters/bank-statement-pdf-to-excel",
+  en: "/converters/bank-statement-pdf-to-excel",
   ...Object.fromEntries(EU_LOCALIZED_CONVERTERS.map((item) => [item.locale, `/${item.locale}/${item.slug}`])),
 };
