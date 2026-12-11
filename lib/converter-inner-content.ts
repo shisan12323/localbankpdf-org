@@ -121,7 +121,7 @@ export function getConverterRichContent(preset: ConverterPreset, index: number):
       {
         num: "03",
         title: `Export Clean ${fmtLabel}, Excel, CSV, or MT940`,
-        detail: `Export the first 15 rows free right away to verify your import mapping, or export full multi-page statements and batch folders using a one-time page credit pack.`,
+        detail: `Export the first 3 rows free right away to verify your import mapping, or export full multi-page statements and batch folders using a one-time page credit pack.`,
       },
     ],
     capabilitiesHeading: `What You Can Reconcile & Export for ${subPhrase}`,
@@ -139,7 +139,7 @@ export function getConverterRichContent(preset: ConverterPreset, index: number):
       `100% browser-local PDF text extraction via pdfjs-dist with live 0-Bytes-Uploaded guarantee.`,
       `Automatic ${preset.currency} decimal/date parsing and full running-balance mathematical verification.`,
       `Dual-mode workbench: AI Smart Mode (Redacted Auto-Accounting) + Classic 100% Offline Mode.`,
-      `Free first 15 rows export + permanent one-time page credit packs with zero monthly lock-in.`,
+      `Free first 3 rows export + permanent one-time page credit packs with zero monthly lock-in.`,
     ],
     outScopeTitle: `Honest Scope & When You Need Something Else`,
     outScope: [
@@ -184,7 +184,7 @@ export function getConverterRichContent(preset: ConverterPreset, index: number):
         author: "David R.",
         role: "Fractional CFO",
         context: "Multi-bank Excel & QuickBooks import",
-        quote: "The free 15-row export let me verify column mapping with our accounting software before buying a $24 one-time Bookkeeper Pack.",
+        quote: "The free 3-row export let me verify column mapping with our accounting software before buying a $39 one-time Bookkeeper Pack.",
       },
       {
         author: "Kenji A.",
@@ -194,7 +194,7 @@ export function getConverterRichContent(preset: ConverterPreset, index: number):
       },
     ],
     pricingHeading: `One-Time Page Credit Packs for ${subPhrase} — No Subscriptions`,
-    pricingSub: `Convert and download the first 15 rows of any ${preset.bankName} statement free. Export full unlimited rows and multi-file batches with permanent one-time page credits.`,
+    pricingSub: `Convert and download the first 3 rows of any ${preset.bankName} statement free. Export full unlimited rows and multi-file batches with permanent one-time page credits.`,
     faqHeading: `${coreKeyword} — Frequently Asked Questions`,
     faqs: allFaqs,
     noticeHeading: `Local Privacy & Accounting Verification Notice`,

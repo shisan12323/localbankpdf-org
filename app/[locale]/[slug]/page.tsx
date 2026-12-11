@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
 import {
   EU_CONVERTER_HREFLANG_MAP,
@@ -698,6 +699,8 @@ export default async function EuLocalizedConverterPage({
       />
 
       {heroSection}
+
+      <SaasConversionShowcase />
 
       {orderedMiddleSections}
 

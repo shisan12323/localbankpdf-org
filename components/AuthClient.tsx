@@ -75,7 +75,7 @@ export function AuthClient() {
             onClick={() => setMode("register")}
           >
             <UserPlus size={15} />
-            <span>Create Account (+2 Free Credits)</span>
+            <span>Create Free Account</span>
           </button>
         </div>
 
@@ -135,7 +135,7 @@ export function AuthClient() {
         </div>
         <p>
           Need to convert statements right now without sharing an email address? Launch an
-          instant cookie-bound Guest Vault with <strong>2 free trial page credits</strong>.
+          instant cookie-bound Guest Vault to store permanent page packs starting at $19.
         </p>
         <p>
           All PDF parsing still runs 100% locally in your browser. Credits only track full-length
@@ -149,7 +149,7 @@ export function AuthClient() {
             disabled={busy}
             onClick={() => void startGuest()}
           >
-            <span>Start Instant Guest Vault (+2 Free Credits)</span>
+            <span>Start Instant Guest Vault</span>
           </button>
         </div>
       </div>

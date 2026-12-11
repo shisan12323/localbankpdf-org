@@ -168,7 +168,7 @@ function materializePreset(seed: PresetSeed): ConverterPreset {
       },
       {
         q: `Can I test ${seed.coreKeyword} before purchasing a credit pack?`,
-        a: `Yes. You can parse your own ${seed.bankName} PDF or load the built-in sample statement immediately and export up to 15 rows free with no account required. One-time credit packs unlock unlimited rows and batch files.`,
+        a: `Yes. You can parse your own ${seed.bankName} PDF or load the built-in sample statement immediately and export up to 3 rows free with no account required. One-time credit packs unlock unlimited rows and batch files.`,
       },
       {
         q: `Which accounting platforms accept exports from this ${seed.bankName} converter?`,

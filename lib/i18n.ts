@@ -115,7 +115,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Balance Reconciled (0.00 discrepancy)",
     discrepancyLabel: "Balance Discrepancy Detected",
     exportButton: "Download Accounting File",
-    freeTierNote: "First 15 rows export free immediately. Unlock unlimited rows & multi-file batching with one-time credit packs.",
+    freeTierNote: "First 3 rows export free immediately. Unlock unlimited rows & multi-file batching with one-time credit packs.",
     sections: [
       {
         heading: "Why Bookkeepers Choose Zero-Upload Bank Statement Parsing",
@@ -209,7 +209,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Solde vérifié (écart 0,00)",
     discrepancyLabel: "Écart de solde détecté",
     exportButton: "Télécharger le fichier comptable",
-    freeTierNote: "Export gratuit jusqu'à 15 lignes. Packs de crédits uniques sans abonnement.",
+    freeTierNote: "Export gratuit jusqu'à 3 lignes. Packs de crédits uniques sans abonnement.",
     sections: [
       {
         heading: "Confidentialité RGPD totale : vos relevés restent sur votre poste",
@@ -256,7 +256,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo conciliado (diferencia 0,00)",
     discrepancyLabel: "Diferencia de saldo detectada",
     exportButton: "Descargar archivo contable",
-    freeTierNote: "Primeras 15 filas gratis al instante. Paquetes de créditos de pago único sin suscripción.",
+    freeTierNote: "Primeras 3 filas gratis al instante. Paquetes de créditos de pago único sin suscripción.",
     sections: [
       {
         heading: "Cero subida al servidor para máxima confidencialidad bancaria",
@@ -303,7 +303,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo uzgodnione (różnica 0,00)",
     discrepancyLabel: "Wykryto rozbieżność salda",
     exportButton: "Pobierz plik księgowy",
-    freeTierNote: "Pierwsze 15 wierszy wyeksportujesz za darmo od ręki. Jednorazowe pakiety kredytów bez abonamentu.",
+    freeTierNote: "Pierwsze 3 wierszy wyeksportujesz za darmo od ręki. Jednorazowe pakiety kredytów bez abonamentu.",
     sections: [
       {
         heading: "Pełna zgodność z RODO — zero wysyłania wyciągów do chmury",
@@ -350,7 +350,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo klopt exact (verschil 0,00)",
     discrepancyLabel: "Saldoverschil gedetecteerd",
     exportButton: "Boekhoudbestand downloaden",
-    freeTierNote: "De eerste 15 regels exporteer je direct gratis. Eenmalige creditpakketten zonder abonnement.",
+    freeTierNote: "De eerste 3 regels exporteer je direct gratis. Eenmalige creditpakketten zonder abonnement.",
     sections: [
       {
         heading: "AVG-proof verwerken zonder bankafschriften naar de cloud te uploaden",
@@ -397,7 +397,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo quadrato (scostamento 0,00)",
     discrepancyLabel: "Scostamento di saldo rilevato",
     exportButton: "Scarica file contabile",
-    freeTierNote: "Prime 15 righe gratis subito. Pacchetti crediti una tantum senza abbonamento mensile.",
+    freeTierNote: "Prime 3 righe gratis subito. Pacchetti crediti una tantum senza abbonamento mensile.",
     sections: [
       {
         heading: "Privacy GDPR totale: gli estratti conto restano sul tuo computer",
@@ -538,7 +538,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo afstemt (0,00 difference)",
     discrepancyLabel: "Saldodifference fundet",
     exportButton: "Download bogføringsfil",
-    freeTierNote: "De første 15 linjer eksporteres gratis med det samme. Engangspakker uden abonnement.",
+    freeTierNote: "De første 3 linjer eksporteres gratis med det samme. Engangspakker uden abonnement.",
     sections: [
       {
         heading: "Fuld GDPR-beskyttelse uden upload af bankbilag til eksterne servere",
@@ -585,7 +585,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo täsmää (erotus 0,00)",
     discrepancyLabel: "Saldoerotus havaittu",
     exportButton: "Lataa kirjanpitotiedosto",
-    freeTierNote: "Ensimmäiset 15 riviä maksutta heti. Kertamaksulliset sivupaketit ilman kuukausitilausta.",
+    freeTierNote: "Ensimmäiset 3 riviä maksutta heti. Kertamaksulliset sivupaketit ilman kuukausitilausta.",
     sections: [
       {
         heading: "GDPR-turvallinen tiliotteen käsittely ilman pilvipalvelulähetystä",
@@ -679,7 +679,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo conciliado (diferença 0,00)",
     discrepancyLabel: "Diferença de saldo detectada",
     exportButton: "Baixar arquivo contábil",
-    freeTierNote: "Primeiras 15 linhas grátis na hora. Pacotes avulsos de créditos sem mensalidade.",
+    freeTierNote: "Primeiras 3 linhas grátis na hora. Pacotes avulsos de créditos sem mensalidade.",
     sections: [
       {
         heading: "Privacidade LGPD total: seus extratos nunca saem do navegador",

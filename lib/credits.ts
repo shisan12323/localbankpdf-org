@@ -151,11 +151,60 @@ export interface CheckoutSessionResult {
   message?: string;
 }
 
+export function sanitizeReturnPath(raw?: string): string {
+  if (!raw || typeof raw !== "string") return "/pricing";
+  const cleaned = raw.trim().split("?")[0].split("#")[0];
+  if (!/^\/[a-zA-Z0-9/_-]{0,160}$/.test(cleaned) || cleaned.startsWith("//")) return "/pricing";
+  return cleaned || "/pricing";
+}
+
+export async function getOrderStatusForUser(orderId: string, userId: string): Promise<{
+  found: boolean;
+  paid: boolean;
+  status: string;
+  amountCents: number;
+  packId: string;
+  credits: number;
+}> {
+  const db = await getD1();
+  if (db) {
+    const row = await db
+      .prepare("SELECT id, user_id, pack_id, credits_granted, amount_cents, status FROM orders WHERE id = ?")
+      .bind(orderId)
+      .first<{ id: string; user_id: string; pack_id: string; credits_granted: number; amount_cents: number; status: string }>();
+    if (!row || row.user_id !== userId) {
+      return { found: false, paid: false, status: "not_found", amountCents: 0, packId: "", credits: 0 };
+    }
+    return {
+      found: true,
+      paid: row.status === "paid",
+      status: row.status,
+      amountCents: Number(row.amount_cents || 0),
+      packId: row.pack_id || "",
+      credits: Number(row.credits_granted || 0),
+    };
+  }
+  const order = getMemoryFallback().orders.get(orderId);
+  if (!order || order.user_id !== userId) {
+    return { found: false, paid: false, status: "not_found", amountCents: 0, packId: "", credits: 0 };
+  }
+  return {
+    found: true,
+    paid: order.status === "paid",
+    status: order.status,
+    amountCents: Number(order.amount_cents || 0),
+    packId: order.pack_id || "",
+    credits: Number(order.credits_granted || 0),
+  };
+}
+
 export async function createAnywayCheckout(
   userId: string,
   userEmail: string | null,
   packId: string,
-  originUrl: string
+  originUrl: string,
+  returnTo?: string,
+  attribution?: Record<string, string>
 ): Promise<CheckoutSessionResult> {
   const pack = getCreditPack(packId);
   if (!pack) {
@@ -215,6 +264,23 @@ export async function createAnywayCheckout(
     };
   }
 
+  const safeReturn = sanitizeReturnPath(returnTo);
+  const metadata: Record<string, string> = {
+    site_key: SITE_CONFIG.siteKey,
+    order_id: orderId,
+    user_id: userId,
+    pack_id: pack.id,
+    credits: String(pack.pages),
+    return_to: safeReturn,
+  };
+  if (attribution) {
+    for (const [k, v] of Object.entries(attribution)) {
+      if (v && /^[a-z0-9_]{2,24}$/i.test(k)) {
+        metadata[k] = String(v).slice(0, 120);
+      }
+    }
+  }
+
   const session = await createAnywayCheckoutSessionOfficial({
     apiKey,
     merchantApiBaseUrl: apiBase,
@@ -223,15 +289,9 @@ export async function createAnywayCheckout(
     currency: "USD",
     merchantReference: orderId,
     customerEmail: userEmail,
-    successUrl: `${originUrl}/library?checkout=success&order=${orderId}`,
-    cancelUrl: `${originUrl}/pricing?checkout=cancelled`,
-    metadata: {
-      site_key: SITE_CONFIG.siteKey,
-      order_id: orderId,
-      user_id: userId,
-      pack_id: pack.id,
-      credits: String(pack.pages),
-    },
+    successUrl: `${originUrl}${safeReturn}?checkout=success&order=${orderId}`,
+    cancelUrl: `${originUrl}${safeReturn}?checkout=cancelled`,
+    metadata,
   });
 
   if (db && session.sessionId) {

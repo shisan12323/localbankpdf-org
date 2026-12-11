@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
 import { getLocaleCopy, LOCALE_HREFLANG_MAP } from "@/lib/i18n";
 import { CREDIT_PACKS, SITE_CONFIG } from "@/lib/site-config";
@@ -42,7 +43,7 @@ const HOME_FAQS = [
   },
   {
     q: "How does pricing work for multi-page or batch bank statements?",
-    a: "Preview and test the first 15 rows free with zero signup. Unlock unlimited full-statement and multi-file batch exports using permanent one-time credit packs starting at $9.",
+    a: "Preview the full Δ 0.00 balance audit and test a free 3-row sample export with zero signup. Unlock unlimited full-statement and multi-file batch exports using permanent one-time credit packs starting at $19 for 100 pages (7-day money-back guarantee).",
   },
 ];
 
@@ -131,6 +132,8 @@ export default function HomePage() {
       </div>
 
       <div className="lb-container">
+        <SaasConversionShowcase />
+
         {/* H2 #1: Curated Flagship Bank & Accounting Presets */}
         <section id="converters" className="lb-section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
@@ -261,7 +264,7 @@ export default function HomePage() {
               <span className="lb-eyebrow-label">Pricing</span>
               <h2 className="lb-section-title" style={{ marginBottom: 6 }}>One-Time Credit Packs — Pay Only for Pages Exported</h2>
               <p style={{ margin: 0, color: "var(--lb-ink-muted)" }}>
-                Free 15-row preview on every statement. Permanent credit packs never expire.
+                Free 3-row sample export on every statement. Permanent one-time credit packs never expire.
               </p>
             </div>
             <Link href="/pricing" className="lb-btn-primary">

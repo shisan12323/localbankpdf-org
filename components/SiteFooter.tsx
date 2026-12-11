@@ -17,8 +17,12 @@ export function SiteFooter() {
               100% in-browser local bank statement PDF parser and accounting ledger converter.
               Built for DSGVO, GDPR, AVG, RODO, and LGPD privacy with automatic running-balance verification.
             </p>
-            <p style={{ margin: 0, fontSize: 13 }}>
-              Support: <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+            <p style={{ margin: "0 0 8px", fontSize: 13 }}>
+              Support: <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a> · 7-Day 100% Money-Back Guarantee
+            </p>
+            <p style={{ margin: 0, fontSize: 11.5, color: "#8ba69a", lineHeight: 1.5, maxWidth: 340 }}>
+              Independent accounting software utility. Not affiliated with or endorsed by Chase, Sparkasse, BNP Paribas,
+              Barclays, MUFG, Revolut, DATEV, QuickBooks, Xero, HMRC, or IRS.
             </p>
           </div>
 

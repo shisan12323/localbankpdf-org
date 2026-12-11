@@ -3,11 +3,11 @@ import { SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Refund Policy — LocalBankPDF",
-  description: "Clear 14-day refund policy for LocalBankPDF one-time statement credit packs.",
+  description: "Clear 7-day 100% money-back refund policy for LocalBankPDF one-time statement credit packs.",
   alternates: { canonical: "/refund-policy" },
   openGraph: {
     title: "Refund Policy — LocalBankPDF",
-    description: "14-day refund policy for LocalBankPDF one-time credit packs.",
+    description: "7-day 100% money-back refund policy for LocalBankPDF one-time credit packs.",
     url: "/refund-policy",
     images: [{ url: "/og/refund-policy.png", width: 1200, height: 630, alt: "LocalBankPDF Refund Policy" }],
   },
@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
       <p className="lb-lead">Effective Date: December 2026 · Operator: {SITE_CONFIG.brandName}</p>
 
       <figure className="lb-visual-frame">
-        <img src="/og/refund-policy.png" alt="LocalBankPDF 14-day refund policy for unused credit packs" width={1200} height={630} />
+        <img src="/og/refund-policy.png" alt="LocalBankPDF 7-day 100% money-back refund policy for one-time credit packs" width={1200} height={630} />
       </figure>
 
       <div className="lb-card" style={{ display: "grid", gap: 16 }}>
@@ -29,16 +29,15 @@ export default function RefundPolicyPage() {
           <h2>1. Try Locally Before Purchasing</h2>
           <p>
             Every converter on {SITE_CONFIG.brandName} allows you to parse your local bank
-            statement PDF and export up to 15 rows free so you can confirm compatibility with
-            your bank and accounting software before buying credits.
+            statement PDF, inspect the Δ 0.00 running-balance check, and export a 3-row sample free so you can
+            confirm compatibility with your accounting software before buying credits.
           </p>
         </section>
         <section>
-          <h2>2. 14-Day Refund Window</h2>
+          <h2>2. 7-Day 100% Money-Back Guarantee</h2>
           <p>
-            Unused one-time credit packs are eligible for a full refund within 14 days of purchase.
-            If a parsing defect prevented you from converting a supported text-based PDF statement,
-            we will refund your pack even if credits were consumed during the attempt.
+            If your bank layout does not convert cleanly or you have unused credits, email us within 7 days of purchase
+            for a full refund — zero recurring billing traps.
           </p>
         </section>
         <section>

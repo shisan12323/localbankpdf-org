@@ -191,12 +191,12 @@ CORE_PAGES = [
         ("2026-11-15", "Client Invoice", "+2,950.00", "OK"),
         ("2026-11-28", "Closing Audit", "0.00", "PASS"),
     ]),
-    ("pricing.png", "pricing", "ONE-TIME CREDIT PACKS", "Pay Once. Zero Subscriptions.", "Starter $9 (50 pages) · Bookkeeper $24 (200 pages) · CPA Firm $59 (750 pages).", "USD", "NO SUBSCRIPTION", [
-        ("FREE TIER", "First 15 Rows", "$0.00", "FREE"),
-        ("STARTER", "50 PDF Pages", "$9.00", "1-TIME"),
-        ("BOOKKEEP", "200 PDF Pages", "$24.00", "POPULAR"),
-        ("CPA FIRM", "750 PDF Pages", "$59.00", "VALUE"),
-        ("EXPIRY", "Never Expires", "0.00", "VALID"),
+    ("pricing.png", "pricing", "ONE-TIME CREDIT PACKS", "Pay Once. Zero Subscriptions.", "Starter $19 (100 pages) · Bookkeeper $39 (400 pages) · CPA Firm $89 (1,500 pages).", "USD", "NO SUBSCRIPTION", [
+        ("FREE DEMO", "First 3 Rows", "$0.00", "FREE"),
+        ("STARTER", "100 PDF Pages", "$19.00", "1-TIME"),
+        ("BOOKKEEP", "400 PDF Pages", "$39.00", "POPULAR"),
+        ("CPA FIRM", "1,500 Pages", "$89.00", "VALUE"),
+        ("GUARANTEE", "7-Day Refund", "100%", "FAIR"),
     ]),
     ("about.png", "about", "ZERO-UPLOAD ARCHITECTURE", "DSGVO & GDPR Local Security", "PDF coordinate extraction runs inside your browser tab so sensitive IBANs stay private.", "GDPR", "0 BYTES SENT", [
         ("PDF LAYER", "Local Memory", "0 B Net", "SAFE"),
@@ -220,15 +220,15 @@ CORE_PAGES = [
         ("DELETION", "On Request", "Full", "RIGHTS"),
     ]),
     ("terms.png", "terms", "SERVICE TERMS", "LocalBankPDF Terms of Service", "Clear terms for local PDF bank statement conversion and non-expiring page credit packs.", "LEGAL", "TERMS OF USE", [
-        ("FREE USE", "15 Rows / File", "$0.00", "OPEN"),
+        ("FREE USE", "3 Rows / File", "$0.00", "OPEN"),
         ("CREDITS", "No Expiration", "1-Time", "FAIR"),
         ("FORMATS", "10 Ledgers", "Included", "ALL"),
         ("AUDIT", "User Review", "0.00", "CHECK"),
         ("SUPPORT", "Direct Email", "Active", "READY"),
     ]),
-    ("refund-policy.png", "refund-policy", "14-DAY FAIR REFUND", "LocalBankPDF Refund Policy", "Test 15 rows free first. Full 14-day refund on unused credit packs or parsing defects.", "14-DAY", "FAIR REFUND", [
-        ("TRY FIRST", "15 Free Rows", "$0.00", "FREE"),
-        ("WINDOW", "14 Days Full", "100%", "FAIR"),
+    ("refund-policy.png", "refund-policy", "7-DAY FAIR REFUND", "LocalBankPDF Refund Policy", "Test 3 rows free first. Full 7-day 100% money-back guarantee on credit packs.", "7-DAY", "FAIR REFUND", [
+        ("TRY FIRST", "3 Free Rows", "$0.00", "FREE"),
+        ("WINDOW", "7 Days Full", "100%", "FAIR"),
         ("DEFECTS", "Full Credit", "100%", "FAIR"),
         ("PROCESS", "5 Bus. Days", "Direct", "FAST"),
         ("CONTACT", "Order Ref ID", "Email", "OPEN"),

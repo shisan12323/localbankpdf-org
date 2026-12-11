@@ -44,8 +44,8 @@ export default function TermsPage() {
         <section>
           <h2>3. One-Time Credit Packs</h2>
           <p>
-            Free usage allows exporting up to 15 rows per statement. Purchased page credits do not
-            expire and are deducted only when unlocking full-length statements exceeding 15 rows.
+            Free usage allows verifying the full running-balance audit and exporting a 3-row sample per statement.
+            Purchased page credits never expire and are deducted only when unlocking full-length statements exceeding 3 rows.
           </p>
         </section>
         <section>

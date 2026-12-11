@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { GovTaxCalloutBanner } from "@/components/GovTaxCalloutBanner";
 import { getAccountingComplianceProfile } from "@/lib/country-accounting-compliance";
 import { getConverterRichContent } from "@/lib/converter-inner-content";
@@ -698,6 +699,8 @@ export default async function ConverterPresetPage({
       />
 
       {heroSection}
+
+      <SaasConversionShowcase />
 
       {orderedMiddleSections}
 

@@ -4,17 +4,28 @@ import { createAnywayCheckout } from "@/lib/credits";
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { packId?: string };
+    const body = (await request.json()) as {
+      packId?: string;
+      returnTo?: string;
+      attribution?: Record<string, string>;
+    };
     if (!body.packId) {
       return NextResponse.json({ ok: false, error: "packId is required." }, { status: 400 });
     }
     let user = await getCurrentUser();
     if (!user) {
-      user = await createGuestUser();
+      user = await createGuestUser(request);
     }
     const url = new URL(request.url);
     const origin = `${url.protocol}//${url.host}`;
-    const result = await createAnywayCheckout(user.id, user.email, body.packId, origin);
+    const result = await createAnywayCheckout(
+      user.id,
+      user.email,
+      body.packId,
+      origin,
+      body.returnTo,
+      body.attribution
+    );
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unable to start checkout.";

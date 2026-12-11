@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, CreditCard } from "lucide-react";
 import { CREDIT_PACKS, type CreditPack } from "@/lib/site-config";
+import { getAttribution, trackFunnelEvent } from "@/lib/tracking";
 
 export function PricingPacksClient() {
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -11,11 +12,16 @@ export function PricingPacksClient() {
   async function startCheckout(pack: CreditPack) {
     setLoadingId(pack.id);
     setFeedback(null);
+    trackFunnelEvent("begin_checkout", { pack_id: pack.id, value: pack.priceUsd, currency: "USD" });
     try {
       const res = await fetch("/api/credits/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId: pack.id }),
+        body: JSON.stringify({
+          packId: pack.id,
+          returnTo: window.location.pathname || "/pricing",
+          attribution: getAttribution(),
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;

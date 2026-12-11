@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,10 +8,13 @@ import {
   FileSpreadsheet,
   FileText,
   Lock,
+  ScanLine,
   ShieldCheck,
   Sparkles,
   Upload,
 } from "lucide-react";
+import { PaywallModal } from "@/components/PaywallModal";
+import { loadDraftState, saveDraftState, trackFunnelEvent } from "@/lib/tracking";
 import { redactBankDescription } from "@/lib/privacy-redact";
 import {
   BUILT_IN_SAMPLES,
@@ -82,7 +84,41 @@ export function BankConverterStudio({
   const [redactedTokenCount, setRedactedTokenCount] = useState(0);
   const [aiSource, setAiSource] = useState<string | null>(null);
   const [aiCategories, setAiCategories] = useState<Record<string, { category: string; accountCode: string; vatSuggestion: string }>>({});
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallLabel, setPaywallLabel] = useState("Full Statement Accounting Export");
+  const [scannedPageImages, setScannedPageImages] = useState<string[]>([]);
+  const [scannedFileLabel, setScannedFileLabel] = useState<string>("");
+  const [ocrBusy, setOcrBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const draftKey = `lb_draft_${presetSlug}`;
+  const draftHydrated = useRef(false);
+
+  useEffect(() => {
+    const saved = loadDraftState<{
+      rawText?: string;
+      region?: RegionFormat;
+      exportFormat?: ExportFormatId;
+      pageCount?: number;
+      loadedFileNames?: string[];
+    }>(draftKey);
+    if (saved && saved.rawText && saved.rawText.trim().length > 10) {
+      setRawText(saved.rawText);
+      if (saved.region) setRegion(saved.region);
+      if (saved.exportFormat) setExportFormat(saved.exportFormat);
+      if (typeof saved.pageCount === "number" && saved.pageCount >= 1) setPageCount(saved.pageCount);
+      if (Array.isArray(saved.loadedFileNames) && saved.loadedFileNames.length > 0) {
+        setLoadedFileNames(saved.loadedFileNames);
+      }
+    }
+    draftHydrated.current = true;
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (!draftHydrated.current) return;
+    if (rawText !== defaultText) {
+      saveDraftState(draftKey, { rawText, region, exportFormat, pageCount, loadedFileNames });
+    }
+  }, [draftKey, rawText, defaultText, region, exportFormat, pageCount, loadedFileNames]);
 
   async function handleAiCategorize() {
     if (parsed.transactions.length === 0) {
@@ -181,11 +217,38 @@ export function BankConverterStudio({
 
       const reconstructed = extractLinesFromPdfItems(allItems);
       const joinedText = reconstructed.lines.map((l) => l.text).join("\n");
-      if (!joinedText.trim()) {
+      if (joinedText.trim().length < 20) {
+        // Scanned image-only PDF detected — render up to 5 pages locally to JPEG for opt-in Built-In Vision OCR
+        const renderedPages: string[] = [];
+        for (const file of Array.from(fileList)) {
+          if (renderedPages.length >= 5) break;
+          const buf = await file.arrayBuffer();
+          const scanDoc = await pdfjs.getDocument({ data: new Uint8Array(buf), useSystemFonts: true }).promise;
+          const limit = Math.min(scanDoc.numPages, 5 - renderedPages.length);
+          for (let p = 1; p <= limit; p++) {
+            const page = await scanDoc.getPage(p);
+            const viewport = page.getViewport({ scale: 1.45 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.min(1800, Math.round(viewport.width));
+            canvas.height = Math.min(2400, Math.round(viewport.height));
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              renderedPages.push(canvas.toDataURL("image/jpeg", 0.82));
+            }
+          }
+        }
+        setScannedPageImages(renderedPages);
+        setScannedFileLabel(names.join(", "));
         setParseError(
-          "No selectable text layer was found in this PDF. If it is a scanned image PDF, paste OCR text in the 'Paste Statement Text' tab."
+          renderedPages.length > 0
+            ? `Scanned image PDF detected (${renderedPages.length} page(s) rendered locally). Click "Run Built-In Vision OCR" below to transcribe all transactions automatically, then verify Δ 0.00 balance math.`
+            : "No selectable text layer was found in this PDF. Paste OCR text in the 'Paste Statement Text' tab."
         );
       } else {
+        setScannedPageImages([]);
         const statement = parseStatementLines(reconstructed.lines, region, reconstructed.pageCount);
         setRawText(joinedText);
         setPageCount(statement.pageCount);
@@ -201,6 +264,42 @@ export function BankConverterStudio({
       );
     } finally {
       setIsParsingPdf(false);
+    }
+  }
+
+  async function handleRunVisionOcr() {
+    if (scannedPageImages.length === 0) return;
+    setOcrBusy(true);
+    setParseError(null);
+    setStatusMessage(null);
+    try {
+      const res = await fetch("/api/ai/ocr-statement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pages: scannedPageImages, regionHint: region }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        text?: string;
+        pagesProcessed?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.text) {
+        setParseError(data.error || "Vision OCR could not transcribe this scan. Try pasting text in the Paste tab.");
+        return;
+      }
+      setRawText(data.text);
+      setPageCount(data.pagesProcessed || scannedPageImages.length);
+      setLoadedFileNames([`${scannedFileLabel || "Scanned Statement"} (Vision OCR)`]);
+      setScannedPageImages([]);
+      setStatusMessage(
+        `✓ Vision OCR transcribed ${data.pagesProcessed || 1} scanned page(s) — verify every row in the Δ 0.00 Running-Balance Audit below.`
+      );
+      trackFunnelEvent("ocr_statement_success", { pages: data.pagesProcessed || 1, preset: presetSlug });
+    } catch {
+      setParseError("Network error while running Vision OCR. Please retry.");
+    } finally {
+      setOcrBusy(false);
     }
   }
 
@@ -238,9 +337,14 @@ export function BankConverterStudio({
       });
       if (!deductRes.ok) {
         const data = (await deductRes.json().catch(() => ({}))) as { error?: string };
+        saveDraftState(draftKey, { rawText, region, exportFormat, pageCount, loadedFileNames });
+        setPaywallLabel(
+          `Full ${parsed.transactions.length}-Row ${EXPORT_FORMAT_META[exportFormat].label} (${parsed.pageCount} page(s))`
+        );
+        setPaywallOpen(true);
         setParseError(
           data.error ||
-            "Sign in or add a one-time credit pack to export more than 15 rows. Your first 15 rows remain free."
+            `Unlock all ${parsed.transactions.length} rows with a permanent one-time pack starting at $19 (your parsed statement is saved).`
         );
         return;
       }
@@ -271,6 +375,9 @@ export function BankConverterStudio({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     const exportedCount = rowCap ? Math.min(rowCap, parsed.transactions.length) : parsed.transactions.length;
+    if (!fullUnlock) {
+      trackFunnelEvent("preview_generated", { format: exportFormat, rows: exportedCount, preset: presetSlug });
+    }
     setStatusMessage(
       `Downloaded ${artifact.filename} (${exportedCount} rows · ${artifact.formatLabel}) directly from your browser.`
     );
@@ -588,33 +695,40 @@ export function BankConverterStudio({
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="lb-btn-primary"
-              onClick={() => void handleExport(!exceedsFreeRows)}
-            >
-              <Download size={16} />
-              <span>
-                {exceedsFreeRows
-                  ? `Export Free (First ${SITE_CONFIG.freeRowLimit} Rows)`
-                  : labels?.exportButton || `Download ${EXPORT_FORMAT_META[exportFormat].ext.toUpperCase()}`}
-              </span>
-            </button>
             {exceedsFreeRows ? (
+              <>
+                <button
+                  type="button"
+                  className="lb-btn-primary"
+                  onClick={() => void handleExport(true)}
+                >
+                  <Lock size={15} />
+                  <span>Unlock All {parsed.transactions.length} Rows ({parsed.pageCount} Credit)</span>
+                </button>
+                <button
+                  type="button"
+                  className="lb-btn-secondary"
+                  onClick={() => void handleExport(false)}
+                >
+                  <Download size={15} />
+                  <span>Export Free (First {SITE_CONFIG.freeRowLimit} Rows)</span>
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                className="lb-btn-secondary"
+                className="lb-btn-primary"
                 onClick={() => void handleExport(true)}
               >
-                <FileSpreadsheet size={16} />
-                <span>Unlock All {parsed.transactions.length} Rows ({parsed.pageCount} Credit)</span>
+                <Download size={16} />
+                <span>{labels?.exportButton || `Download ${EXPORT_FORMAT_META[exportFormat].ext.toUpperCase()}`}</span>
               </button>
-            ) : null}
+            )}
           </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", fontSize: 13, color: "var(--lb-ink-muted)" }}>
-          <span>{labels?.freeTierNote || "First 15 rows export free immediately. Unlimited rows & batch files use one-time credit packs."}</span>
+          <span>{labels?.freeTierNote || `First ${SITE_CONFIG.freeRowLimit} rows export free to verify column mapping. Unlock unlimited rows & batch files from $19 one-time.`}</span>
           <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
             <input
               type="checkbox"
@@ -625,6 +739,41 @@ export function BankConverterStudio({
             <span>Opt-in: Save exported ledger to my Vault Library (R2)</span>
           </label>
         </div>
+
+        {scannedPageImages.length > 0 && (
+          <div
+            style={{
+              padding: "14px 16px",
+              borderRadius: 12,
+              background: "#ecfdf5",
+              border: "1px solid #10b981",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "grid", gap: 3 }}>
+              <strong style={{ color: "#065f46", fontSize: 14 }}>
+                <ScanLine size={15} style={{ verticalAlign: "text-bottom", marginRight: 6 }} />
+                Scanned Image PDF Ready for Built-In Vision OCR ({scannedPageImages.length} page(s))
+              </strong>
+              <span style={{ fontSize: 12.5, color: "#047857" }}>
+                Opt-in only: pages are sent transiently to extract text lines, then mathematically verified locally with Δ 0.00 audit.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="lb-btn-primary"
+              disabled={ocrBusy}
+              onClick={() => void handleRunVisionOcr()}
+            >
+              <ScanLine size={15} />
+              <span>{ocrBusy ? "Running Vision OCR..." : `Run Built-In Vision OCR (${scannedPageImages.length}p)`}</span>
+            </button>
+          </div>
+        )}
 
         {parseError ? <div className="lb-error">{parseError}</div> : null}
         {statusMessage ? <div className="lb-notice">{statusMessage}</div> : null}
@@ -731,14 +880,27 @@ export function BankConverterStudio({
         {exceedsFreeRows ? (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
             <span style={{ fontSize: 13, color: "var(--lb-ink-muted)" }}>
-              Showing parsed ledger rows. Need unlimited rows or multi-statement batching?
+              Showing parsed ledger rows. Ready to export all {parsed.transactions.length} verified rows?
             </span>
-            <Link href="/pricing" className="lb-btn-secondary">
-              View One-Time Credit Packs →
-            </Link>
+            <button
+              type="button"
+              className="lb-btn-primary"
+              onClick={() => void handleExport(true)}
+            >
+              <Lock size={15} />
+              <span>Unlock Full Export ($19 One-Time) →</span>
+            </button>
           </div>
         ) : null}
       </div>
+
+      <PaywallModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        deliverableLabel={paywallLabel}
+        onFallbackSample={() => void handleExport(false)}
+        fallbackSampleLabel={`Download Free ${SITE_CONFIG.freeRowLimit}-Row Sample First`}
+      />
     </section>
   );
 }
