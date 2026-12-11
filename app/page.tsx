@@ -100,15 +100,27 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* Above the Fold: Clean Centered Hero + Local Vault Converter */}
+      {/* Above the Fold: Compact SaaS Hero + Accounting Compatibility Bar + Instant Dropzone */}
       <div className="lb-hero-band">
         <div className="lb-container">
-          <section className="lb-hero">
-            <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 24px" }}>
-              <h1 className="lb-h1" style={{ margin: "0 auto 10px" }}>Local Bank PDF to Excel &amp; DATEV</h1>
-              <p className="lb-lead" style={{ margin: "0 auto" }}>
-                Convert bank statements to Excel, CSV, DATEV, MT940, FEC, or QBO locally with zero uploads.
+          <section className="lb-hero beh-hero-tight">
+            <div style={{ textAlign: "center", maxWidth: 800, margin: "0 auto 14px" }}>
+              <div className="beh-hero-pill">
+                <span>⚡ 0 Bytes Uploaded (Native PDFs) + Built-In Vision OCR · One-Time From $19 (100 Pages Forever)</span>
+              </div>
+              <h1 className="lb-h1" style={{ margin: "0 auto 8px" }}>Local Bank PDF to Excel, DATEV &amp; QBO</h1>
+              <p className="lb-lead" style={{ margin: "0 auto 12px" }}>
+                Drop any native or scanned bank statement PDF for automated Δ 0.00 running-balance verification and 14 accounting formats.
               </p>
+              <div className="beh-eco-strip" aria-label="Supported accounting software and compliance standards">
+                <span>Excel .XLSX</span>
+                <span>QuickBooks QBO</span>
+                <span>Xero CSV</span>
+                <span>DATEV EXTF</span>
+                <span>French FEC</span>
+                <span>HMRC MTD</span>
+                <span>7-Day 100% Guarantee</span>
+              </div>
             </div>
             <BankConverterStudio
               presetSlug="bank-statement-pdf-to-excel"

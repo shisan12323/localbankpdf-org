@@ -160,7 +160,6 @@ export default async function ConverterPresetPage({
 
   const studioBlock = (
     <>
-      <GovTaxCalloutBanner slug={preset.slug} />
       <BankConverterStudio
         presetSlug={preset.slug}
         initialRegion={preset.region}
@@ -168,6 +167,7 @@ export default async function ConverterPresetPage({
         initialSampleText={preset.sampleText}
         initialSampleLabel={`${preset.bankName} (${preset.currency})`}
       />
+      <GovTaxCalloutBanner slug={preset.slug} />
     </>
   );
 

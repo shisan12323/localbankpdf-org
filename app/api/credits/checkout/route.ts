@@ -7,11 +7,16 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       packId?: string;
       returnTo?: string;
+      customerEmail?: string;
       attribution?: Record<string, string>;
     };
     if (!body.packId) {
       return NextResponse.json({ ok: false, error: "packId is required." }, { status: 400 });
     }
+    const cleanEmail =
+      body.customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.customerEmail.trim())
+        ? body.customerEmail.trim().toLowerCase().slice(0, 160)
+        : undefined;
     let user = await getCurrentUser();
     if (!user) {
       user = await createGuestUser(request);
@@ -20,7 +25,7 @@ export async function POST(request: Request) {
     const origin = `${url.protocol}//${url.host}`;
     const result = await createAnywayCheckout(
       user.id,
-      user.email,
+      cleanEmail || user.email,
       body.packId,
       origin,
       body.returnTo,

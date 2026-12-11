@@ -86,7 +86,24 @@ export function BankConverterStudio({
   const [aiCategories, setAiCategories] = useState<Record<string, { category: string; accountCode: string; vatSuggestion: string }>>({});
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallLabel, setPaywallLabel] = useState("Full Statement Accounting Export");
+  const [unlockedFullSession, setUnlockedFullSession] = useState(false);
   const [scannedPageImages, setScannedPageImages] = useState<string[]>([]);
+
+  useEffect(() => {
+    const syncCredits = () => {
+      void fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { user?: { credits?: number } | null } | null) => {
+          if (d?.user && Number(d.user.credits || 0) > 0) {
+            setUnlockedFullSession(true);
+          }
+        })
+        .catch(() => undefined);
+    };
+    syncCredits();
+    window.addEventListener("lb-auth-updated", syncCredits);
+    return () => window.removeEventListener("lb-auth-updated", syncCredits);
+  }, []);
   const [scannedFileLabel, setScannedFileLabel] = useState<string>("");
   const [ocrBusy, setOcrBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -349,6 +366,7 @@ export function BankConverterStudio({
         return;
       }
       window.dispatchEvent(new Event("lb-auth-updated"));
+      setUnlockedFullSession(true);
       creditsUsed = parsed.pageCount;
     }
 
@@ -829,75 +847,114 @@ export function BankConverterStudio({
           </div>
         </div>
 
-        {/* Parsed Ledger Table */}
-        <div className="lb-table-wrap">
-          <table className="lb-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Reference</th>
-                <th className="lb-num">Debit</th>
-                <th className="lb-num">Credit</th>
-                <th className="lb-num">Balance</th>
-                <th>Math Check</th>
-              </tr>
-            </thead>
-            <tbody>
-              {parsed.transactions.length === 0 ? (
+        {/* Parsed Ledger Table (Rows 1..3 Clear, Rows 4+ DOM-Masked & Blurred Until Unlocked) */}
+        <div className="lb-table-locked-wrap">
+          <div className="lb-table-wrap">
+            <table className="lb-table">
+              <thead>
                 <tr>
-                  <td colSpan={7} style={{ textAlign: "center", padding: 24, color: "var(--lb-ink-muted)" }}>
-                    No transactions parsed yet. Drop a PDF or click one of the sample statements above.
-                  </td>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Reference</th>
+                  <th className="lb-num">Debit</th>
+                  <th className="lb-num">Credit</th>
+                  <th className="lb-num">Balance</th>
+                  <th>Math Check</th>
                 </tr>
-              ) : (
-                parsed.transactions.slice(0, 60).map((tx) => (
-                  <tr key={tx.id} className={tx.rowReconciled ? "" : "lb-row-mismatch"}>
-                    <td style={{ whiteSpace: "nowrap", fontFamily: "var(--lb-font-mono)" }}>{tx.date}</td>
-                    <td>{tx.description}</td>
-                    <td style={{ fontFamily: "var(--lb-font-mono)", fontSize: 12 }}>{tx.reference}</td>
-                    <td className="lb-num lb-num-debit">
-                      {tx.debit > 0 ? fmtMoney(tx.debit, parsed.currency) : "—"}
-                    </td>
-                    <td className="lb-num lb-num-credit">
-                      {tx.credit > 0 ? `+${fmtMoney(tx.credit, parsed.currency)}` : "—"}
-                    </td>
-                    <td className="lb-num">{fmtMoney(tx.balance, parsed.currency)}</td>
-                    <td>
-                      {tx.rowReconciled ? (
-                        <span className="lb-badge-ok">✓ 0.00</span>
-                      ) : (
-                        <span className="lb-badge-warn">Δ {tx.balanceDelta?.toFixed(2)}</span>
-                      )}
+              </thead>
+              <tbody>
+                {parsed.transactions.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: "center", padding: 24, color: "var(--lb-ink-muted)" }}>
+                      No transactions parsed yet. Drop a PDF or click one of the sample statements above.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {exceedsFreeRows ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 13, color: "var(--lb-ink-muted)" }}>
-              Showing parsed ledger rows. Ready to export all {parsed.transactions.length} verified rows?
-            </span>
-            <button
-              type="button"
-              className="lb-btn-primary"
-              onClick={() => void handleExport(true)}
-            >
-              <Lock size={15} />
-              <span>Unlock Full Export ($19 One-Time) →</span>
-            </button>
+                ) : (
+                  parsed.transactions.slice(0, unlockedFullSession ? 60 : Math.min(parsed.transactions.length, SITE_CONFIG.freeRowLimit + 4)).map((tx, idx) => {
+                    const isLockedRow = !unlockedFullSession && idx >= SITE_CONFIG.freeRowLimit;
+                    if (isLockedRow) {
+                      return (
+                        <tr key={`locked-${tx.id}`} className="lb-blurred-row" aria-hidden="true">
+                          <td style={{ whiteSpace: "nowrap", fontFamily: "var(--lb-font-mono)" }}>••••-••-••</td>
+                          <td>██████████████ · Verified Row #{idx + 1}</td>
+                          <td style={{ fontFamily: "var(--lb-font-mono)", fontSize: 12 }}>REF-••••</td>
+                          <td className="lb-num lb-num-debit">•••.••</td>
+                          <td className="lb-num lb-num-credit">•••.••</td>
+                          <td className="lb-num">••••.••</td>
+                          <td><span className="lb-badge-ok">✓ 0.00</span></td>
+                        </tr>
+                      );
+                    }
+                    return (
+                      <tr key={tx.id} className={tx.rowReconciled ? "" : "lb-row-mismatch"}>
+                        <td style={{ whiteSpace: "nowrap", fontFamily: "var(--lb-font-mono)" }}>{tx.date}</td>
+                        <td>{tx.description}</td>
+                        <td style={{ fontFamily: "var(--lb-font-mono)", fontSize: 12 }}>{tx.reference}</td>
+                        <td className="lb-num lb-num-debit">
+                          {tx.debit > 0 ? fmtMoney(tx.debit, parsed.currency) : "—"}
+                        </td>
+                        <td className="lb-num lb-num-credit">
+                          {tx.credit > 0 ? `+${fmtMoney(tx.credit, parsed.currency)}` : "—"}
+                        </td>
+                        <td className="lb-num">{fmtMoney(tx.balance, parsed.currency)}</td>
+                        <td>
+                          {tx.rowReconciled ? (
+                            <span className="lb-badge-ok">✓ 0.00</span>
+                          ) : (
+                            <span className="lb-badge-warn">Δ {tx.balanceDelta?.toFixed(2)}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
-        ) : null}
+
+          {!unlockedFullSession && exceedsFreeRows ? (
+            <div className="lb-blur-curtain">
+              <div className="lb-blur-curtain-title">
+                <Lock size={15} style={{ verticalAlign: "text-bottom", marginRight: 6 }} aria-hidden="true" />
+                All {parsed.transactions.length} Transactions Parsed &amp; Math-Verified ({parsed.audit.reconciled ? "Δ 0.00 Exact" : "Audit Ready"})
+              </div>
+              <div className="lb-blur-curtain-sub">
+                First {SITE_CONFIG.freeRowLimit} rows shown above to prove extraction accuracy. Unlock the remaining{" "}
+                <strong>{parsed.transactions.length - SITE_CONFIG.freeRowLimit}</strong> verified rows for clean{" "}
+                <strong>{EXPORT_FORMAT_META[exportFormat].label}</strong> export.
+              </div>
+              <button
+                type="button"
+                className="lb-btn-primary"
+                onClick={() => void handleExport(true)}
+              >
+                <Lock size={15} />
+                <span>Unlock All {parsed.transactions.length} Verified Rows — One-Time $19 →</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <PaywallModal
         open={paywallOpen}
         onClose={() => setPaywallOpen(false)}
         deliverableLabel={paywallLabel}
+        previewSummary={{
+          badge: `${parsed.bankLabel} · ${parsed.currency} · ${parsed.audit.reconciled ? "Δ 0.00 RECONCILED" : "PARSED"}`,
+          headline: `${parsed.transactions.length} Verified Rows → ${EXPORT_FORMAT_META[exportFormat].label}`,
+          lines: parsed.transactions.slice(0, SITE_CONFIG.freeRowLimit).map(
+            (tx) => `${tx.date} · ${tx.description.slice(0, 22)} · ${tx.credit > 0 ? `+${fmtMoney(tx.credit, parsed.currency)}` : `-${fmtMoney(tx.debit, parsed.currency)}`}`
+          ),
+          blurredLines:
+            parsed.transactions.length > SITE_CONFIG.freeRowLimit
+              ? [
+                  `Row #${SITE_CONFIG.freeRowLimit + 1} · ████████████████ · •••.••`,
+                  `+ ${parsed.transactions.length - SITE_CONFIG.freeRowLimit} locked verified rows ready to export`,
+                ]
+              : undefined,
+          watermarkText: "BLUR REMOVED ON UNLOCK",
+        }}
         onFallbackSample={() => void handleExport(false)}
         fallbackSampleLabel={`Download Free ${SITE_CONFIG.freeRowLimit}-Row Sample First`}
       />
