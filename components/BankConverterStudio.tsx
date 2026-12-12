@@ -77,9 +77,16 @@ export function BankConverterStudio({
   const [parseError, setParseError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [optInR2Archive, setOptInR2Archive] = useState(false);
-  const [studioTab, setStudioTab] = useState<"ai" | "classic">("ai");
+  const defaultCoa: "SKR03" | "SKR04" | "QuickBooks" | "Xero" | "freee" =
+    initialRegion === "uk"
+      ? "Xero"
+      : initialRegion === "us"
+      ? "QuickBooks"
+      : initialRegion === "jp"
+      ? "freee"
+      : "SKR03";
   const [privacyShieldOn, setPrivacyShieldOn] = useState(true);
-  const [chartOfAccounts, setChartOfAccounts] = useState<"SKR03" | "SKR04" | "QuickBooks" | "Xero" | "freee">("SKR03");
+  const [chartOfAccounts, setChartOfAccounts] = useState<"SKR03" | "SKR04" | "QuickBooks" | "Xero" | "freee">(defaultCoa);
   const [aiBusy, setAiBusy] = useState(false);
   const [redactedTokenCount, setRedactedTokenCount] = useState(0);
   const [aiSource, setAiSource] = useState<string | null>(null);
@@ -439,156 +446,30 @@ export function BankConverterStudio({
       </div>
 
       <div className="lb-studio-body">
-        {/* Dual-Mode Tab Switcher: AI Smart Mode (Privacy-Redacted) vs Classic 100% Offline Mode */}
-        <div
-          role="tablist"
-          aria-label="Converter Mode"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 4,
-            padding: 4,
-            background: "#eef3f0",
-            border: "1px solid #dce5e0",
-            borderRadius: 11,
-            marginBottom: 6,
-          }}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studioTab === "ai"}
-            onClick={() => setStudioTab("ai")}
-            style={{
-              minHeight: 40,
-              borderRadius: 8,
-              border: studioTab === "ai" ? "1px solid rgba(9,17,14,0.08)" : "1px solid transparent",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: 13.5,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 7,
-              background: studioTab === "ai" ? "#ffffff" : "transparent",
-              color: studioTab === "ai" ? "#09110e" : "#46544e",
-              boxShadow: studioTab === "ai" ? "0 1px 3px rgba(9,17,14,0.08)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <Sparkles size={15} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "ai" ? "#047857" : "currentColor" }} />
-            <span style={{ whiteSpace: "nowrap" }}>AI Smart Mode</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studioTab === "classic"}
-            onClick={() => setStudioTab("classic")}
-            style={{
-              minHeight: 40,
-              borderRadius: 8,
-              border: studioTab === "classic" ? "1px solid rgba(9,17,14,0.08)" : "1px solid transparent",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: 13.5,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              background: studioTab === "classic" ? "#ffffff" : "transparent",
-              color: studioTab === "classic" ? "#09110e" : "#46544e",
-              boxShadow: studioTab === "classic" ? "0 1px 3px rgba(9,17,14,0.08)" : "none",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <Lock size={14} aria-hidden="true" style={{ flexShrink: 0, color: studioTab === "classic" ? "#047857" : "currentColor" }} />
-            <span style={{ whiteSpace: "nowrap" }}>100% Offline</span>
-          </button>
-        </div>
-
-        {studioTab === "ai" && (
-          <div
-            style={{
-              background: "#f8fbf9",
-              border: "1px solid #dce5e0",
-              borderRadius: 11,
-              padding: 12,
-            }}
-          >
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flex: 1 }}>
-                <select
-                  aria-label="Chart of Accounts"
-                  value={chartOfAccounts}
-                  onChange={(e) => setChartOfAccounts(e.target.value as typeof chartOfAccounts)}
-                  style={{ minHeight: 40, padding: "0 10px", borderRadius: 8, border: "1px solid #c4d1ca", background: "#fff", fontSize: 13.5, fontWeight: 600 }}
-                >
-                  <option value="SKR03">DATEV SKR03</option>
-                  <option value="SKR04">DATEV SKR04</option>
-                  <option value="QuickBooks">QuickBooks</option>
-                  <option value="Xero">Xero</option>
-                  <option value="freee">Japan freee</option>
-                </select>
-                <button
-                  type="button"
-                  disabled={aiBusy}
-                  onClick={() => void handleAiCategorize()}
-                  className="lb-btn-primary"
-                  style={{ minHeight: 40, padding: "0 14px", fontSize: 13.5 }}
-                >
-                  <Sparkles size={14} />
-                  <span>{aiBusy ? "Classifying..." : `Auto-Categorize (${parsed.transactions.length})`}</span>
-                </button>
-              </div>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#46544e", cursor: "pointer" }}>
-                <input
-                  type="checkbox"
-                  checked={privacyShieldOn}
-                  onChange={(e) => setPrivacyShieldOn(e.target.checked)}
-                  style={{ width: 16, height: 16, accentColor: "#047857" }}
-                />
-                <span>Mask IBANs locally</span>
-              </label>
-            </div>
-            {Object.keys(aiCategories).length > 0 && (
-              <div style={{ marginTop: 12, background: "#fff", border: "1px solid #a7f3d0", borderRadius: 10, padding: 10, maxHeight: 220, overflowY: "auto" }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#065f46", marginBottom: 6 }}>
-                  AI Accounting Tags ({aiSource === "ai" ? "Live AI" : "Instant Classifier"} · {redactedTokenCount} sensitive tokens masked locally)
-                </div>
-                {parsed.transactions.slice(0, 12).map((tx, idx) => {
-                  const tag = aiCategories[`r-${idx}`];
-                  if (!tag) return null;
-                  return (
-                    <div key={idx} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "4px 0", borderBottom: "1px solid #f1f5f9", flexWrap: "wrap" }}>
-                      <span style={{ fontWeight: 600 }}>{tx.description.slice(0, 42)}</span>
-                      <span style={{ color: "#047857", fontWeight: 700 }}>
-                        [{tag.accountCode}] {tag.category} · {tag.vatSuggestion}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+        {/* Dropzone-First Top Row (Matches BankStatementConverter / DocuClipper — Zero Pre-Upload Clutter) */}
+        <div className="lb-input-topbar">
+          <div className="lb-mode-tabs" style={{ marginBottom: 0 }}>
+            <button
+              type="button"
+              className={`lb-tab-btn ${inputMode === "pdf" ? "lb-tab-btn-active" : ""}`}
+              onClick={() => setInputMode("pdf")}
+            >
+              <Upload size={15} />
+              <span>{labels?.uploadTabLabel || "Local PDF File"}</span>
+            </button>
+            <button
+              type="button"
+              className={`lb-tab-btn ${inputMode === "text" ? "lb-tab-btn-active" : ""}`}
+              onClick={() => setInputMode("text")}
+            >
+              <FileText size={15} />
+              <span>{labels?.pasteTabLabel || "Paste Statement Text"}</span>
+            </button>
           </div>
-        )}
-
-        <div className="lb-mode-tabs">
-          <button
-            type="button"
-            className={`lb-tab-btn ${inputMode === "pdf" ? "lb-tab-btn-active" : ""}`}
-            onClick={() => setInputMode("pdf")}
-          >
-            <Upload size={16} />
-            <span>{labels?.uploadTabLabel || "Local PDF File"}</span>
-          </button>
-          <button
-            type="button"
-            className={`lb-tab-btn ${inputMode === "text" ? "lb-tab-btn-active" : ""}`}
-            onClick={() => setInputMode("text")}
-          >
-            <FileText size={16} />
-            <span>{labels?.pasteTabLabel || "Paste Statement Text"}</span>
-          </button>
+          <span className="lb-local-trust-pill">
+            <Lock size={13} aria-hidden="true" />
+            <span>100% Local RAM Parsing · Auto-Saved Draft</span>
+          </span>
         </div>
 
         {inputMode === "pdf" ? (
@@ -846,6 +727,71 @@ export function BankConverterStudio({
             </div>
           </div>
         </div>
+
+        {/* Optional Post-Parse AI Account Categorization (Progressive Disclosure right above parsed ledger) */}
+        <details className="lb-ai-drawer">
+          <summary>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Sparkles size={14} color="#047857" aria-hidden="true" />
+              <span>Optional: Auto-Tag Accounting Codes ({chartOfAccounts} · Privacy Shield)</span>
+            </span>
+            <span style={{ fontSize: 11.5, color: "#64748b" }}>IBANs masked locally</span>
+          </summary>
+          <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flex: 1 }}>
+              <select
+                aria-label="Chart of Accounts"
+                value={chartOfAccounts}
+                onChange={(e) => setChartOfAccounts(e.target.value as typeof chartOfAccounts)}
+                style={{ minHeight: 38, padding: "0 10px", borderRadius: 8, border: "1px solid #c4d1ca", background: "#fff", fontSize: 13, fontWeight: 600 }}
+              >
+                <option value="Xero">Xero Chart of Accounts</option>
+                <option value="QuickBooks">QuickBooks Online</option>
+                <option value="SKR03">DATEV SKR03</option>
+                <option value="SKR04">DATEV SKR04</option>
+                <option value="freee">Japan freee</option>
+              </select>
+              <button
+                type="button"
+                disabled={aiBusy}
+                onClick={() => void handleAiCategorize()}
+                className="lb-btn-primary"
+                style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
+              >
+                <Sparkles size={14} />
+                <span>{aiBusy ? "Classifying..." : `Auto-Categorize (${parsed.transactions.length})`}</span>
+              </button>
+            </div>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#46544e", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={privacyShieldOn}
+                onChange={(e) => setPrivacyShieldOn(e.target.checked)}
+                style={{ width: 16, height: 16, accentColor: "#047857" }}
+              />
+              <span>Mask IBANs locally</span>
+            </label>
+          </div>
+          {Object.keys(aiCategories).length > 0 && (
+            <div style={{ marginTop: 10, background: "#fff", border: "1px solid #a7f3d0", borderRadius: 10, padding: 10, maxHeight: 200, overflowY: "auto" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#065f46", marginBottom: 6 }}>
+                AI Accounting Tags ({aiSource === "ai" ? "Live AI" : "Instant Classifier"} · {redactedTokenCount} sensitive tokens masked locally)
+              </div>
+              {parsed.transactions.slice(0, 12).map((tx, idx) => {
+                const tag = aiCategories[`r-${idx}`];
+                if (!tag) return null;
+                return (
+                  <div key={idx} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "4px 0", borderBottom: "1px solid #f1f5f9", flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 600 }}>{tx.description.slice(0, 42)}</span>
+                    <span style={{ color: "#047857", fontWeight: 700 }}>
+                      [{tag.accountCode}] {tag.category} · {tag.vatSuggestion}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </details>
 
         {/* Parsed Ledger Table (Rows 1..3 Clear, Rows 4+ DOM-Masked & Blurred Until Unlocked) */}
         <div className="lb-table-locked-wrap">

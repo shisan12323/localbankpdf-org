@@ -2824,3 +2824,99 @@ textarea {
 .lb-hero .lb-badge-row {
   margin-bottom: 12px !important;
 }
+
+/* ================================================================
+   Phase 6: Dropzone-First Workbench (BankStatementConverter Style)
+   & Above-the-Fold Hero Elevation
+   ================================================================ */
+.lb-hero {
+  padding: 16px 0 14px !important;
+}
+.lb-hero-accent-frame {
+  padding: 18px 22px !important;
+  margin-bottom: 14px !important;
+}
+.lb-h1 {
+  font-size: clamp(1.7rem, 3vw, 2.45rem) !important;
+  line-height: 1.14 !important;
+  margin-bottom: 8px !important;
+}
+.lb-lead {
+  font-size: 0.96rem !important;
+  line-height: 1.5 !important;
+  margin-bottom: 10px !important;
+}
+.lb-input-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lb-local-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.lb-dropzone {
+  padding: 20px 18px !important;
+}
+.lb-ai-drawer {
+  border: 1px solid #dce5e0;
+  border-radius: 11px;
+  background: #f8fbf9;
+  padding: 10px 14px;
+}
+.lb-ai-drawer summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  list-style: none;
+}
+.lb-ai-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Phase 6 Blind-Review R1 Fixes: Unclipped Select Labels + Mobile FAB Non-Overlap */
+@media (min-width: 720px) {
+  .lb-controls-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) !important;
+    align-items: end;
+  }
+  .lb-controls-grid > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  .lb-support-root {
+    bottom: 14px !important;
+    right: 12px !important;
+  }
+  body[data-mobile-dock="1"] .lb-support-root {
+    bottom: 74px !important;
+  }
+}
+@media (max-width: 640px) {
+  .lb-support-fab {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    justify-content: center !important;
+  }
+  .lb-support-fab span {
+    display: none !important;
+  }
+}

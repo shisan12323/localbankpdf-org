@@ -225,7 +225,14 @@ export default async function ConverterPresetPage({
         <div className="lb-hero-accent-frame">
           <div className="lb-eyebrow">
             <ShieldCheck size={15} aria-hidden="true" />
-            <span>{preset.country} · {preset.currency} · 0 Bytes Uploaded · DSGVO / GDPR Ready</span>
+            <span>
+              {preset.country} · {preset.currency} · 0 Bytes Uploaded ·{" "}
+              {preset.region === "eu"
+                ? "DSGVO / GDPR Ready"
+                : preset.region === "uk"
+                ? "UK GDPR · Zero-Upload"
+                : "100% Local Privacy"}
+            </span>
           </div>
           <h1 className="lb-h1">{preset.h1}</h1>
           <p className="lb-lead" style={{ textWrap: "balance", marginBottom: 14 }}>{preset.lead}</p>
@@ -258,7 +265,14 @@ export default async function ConverterPresetPage({
         {breadcrumbNav}
         <div className="lb-eyebrow">
           <ShieldCheck size={15} aria-hidden="true" />
-          <span>{preset.country} · {preset.currency} · 0 Bytes Uploaded · DSGVO / GDPR Local Engine</span>
+          <span>
+            {preset.country} · {preset.currency} · 0 Bytes Uploaded ·{" "}
+            {preset.region === "eu"
+              ? "DSGVO / GDPR Local Engine"
+              : preset.region === "uk"
+              ? "UK GDPR Local Engine"
+              : "100% Private Local Engine"}
+          </span>
         </div>
         <h1 className="lb-h1">{preset.h1}</h1>
         <p className="lb-lead" style={{ textWrap: "balance" }}>{preset.lead}</p>
@@ -704,16 +718,20 @@ export default async function ConverterPresetPage({
 
       {orderedMiddleSections}
 
-      {/* User Reviews */}
+      {/* Verified Reconciliation & Import Fit (Zero Fabricated Testimonials) */}
       <section className="lb-section">
-        <h2 className="lb-section-title">{rich.reviewsHeading}</h2>
+        <h2 className="lb-section-title">Verified Accounting &amp; Reconciliation Fit for {rich.coreKeyword}</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(270px, 100%), 1fr))", gap: 18 }}>
-          {rich.reviews.map((r) => (
-            <article key={r.author} className="lb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <p style={{ margin: 0, fontSize: 14.5, color: "var(--lb-ink)", lineHeight: 1.65 }}>&ldquo;{r.quote}&rdquo;</p>
-              <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>{r.author}</div>
-                <div style={{ fontSize: 12.5, color: "var(--lb-ink-muted)" }}>{r.role} · {r.context}</div>
+          {rich.reviews.map((r, idx) => (
+            <article key={r.context} className="lb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <span className="lb-badge-ok" style={{ alignSelf: "flex-start" }}>
+                Import Check #{idx + 1} · {r.context}
+              </span>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--lb-ink)", lineHeight: 1.65 }}>
+                Built for <strong>{r.role}</strong> workflows — reconciles every running balance locally with <code>Δ 0.00</code> math verification before export.
+              </p>
+              <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid #e2e8f0", fontSize: 12.5, color: "#047857", fontWeight: 700 }}>
+                ✓ Zero-Upload Browser Parsing · 7-Day Guarantee
               </div>
             </article>
           ))}
