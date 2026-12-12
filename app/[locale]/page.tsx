@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
 import { getEuLocalizedConverterByLocale } from "@/lib/eu-localized-converters";
 import {
@@ -78,9 +79,21 @@ export default async function LocalizedLandingPage({
   const copy = getLocaleCopy(typedLocale);
   const defaults = LOCALE_DEFAULTS[typedLocale];
   const nativeEuPage = getEuLocalizedConverterByLocale(typedLocale);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: copy.h1,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    inLanguage: typedLocale,
+    url: `https://localbankpdf.org/${typedLocale}`,
+    description: copy.metaDescription,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
 
   return (
-    <div className="lb-container">
+    <div className="lb-container" lang={typedLocale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="lb-hero">
         <div className="lb-eyebrow">
           <ShieldCheck size={15} aria-hidden="true" />
@@ -121,6 +134,7 @@ export default async function LocalizedLandingPage({
           initialFormat={defaults.format}
           initialSampleText={nativeEuPage?.sampleText}
           initialSampleLabel={nativeEuPage?.sampleLabel}
+          locale={typedLocale}
           labels={{
             zeroUploadBadge: copy.zeroUploadBadge,
             dropzoneTitle: copy.dropzoneTitle,
@@ -135,6 +149,8 @@ export default async function LocalizedLandingPage({
           }}
         />
       </section>
+
+      <SaasConversionShowcase locale={typedLocale} />
 
       <figure className="lb-visual-frame">
         <img src={copy.ogImage} alt={copy.h1} width={1200} height={630} />

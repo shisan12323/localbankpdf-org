@@ -121,8 +121,15 @@ function buildSampleStatement(seed: PresetSeed): string {
 }
 
 function materializePreset(seed: PresetSeed): ConverterPreset {
-  const title = `${seed.coreKeyword} — Local Zero-Upload Converter | LocalBankPDF`;
-  const metaDescription = `Convert ${seed.bankName} PDF statements to ${seed.targetSoftware} 100% locally in your browser. Zero server upload, DSGVO/GDPR compliant, with automatic running-balance verification.`;
+  const shortKw = seed.coreKeyword.length > 48 ? seed.coreKeyword.slice(0, 48).replace(/[\s,&–—-]+$/, "").trim() : seed.coreKeyword;
+  const title = `${shortKw} | LocalBankPDF`;
+  const privacyTag =
+    seed.region === "eu"
+      ? "GDPR / DSGVO compliant"
+      : seed.region === "uk"
+        ? "UK GDPR compliant"
+        : "100% browser-local privacy";
+  const metaDescription = `Convert ${seed.bankName} PDF statements to ${seed.targetSoftware} 100% locally in your browser. Zero server upload, ${privacyTag}, with automatic running-balance verification.`;
   const h1 = `${seed.coreKeyword} (100% Local Browser Parsing)`;
   const lead = `Turn ${seed.bankName} PDF statements into clean, math-verified ${seed.targetSoftware} files directly inside your browser tab. Zero bytes ever leave your computer.`;
 
@@ -153,8 +160,8 @@ function materializePreset(seed: PresetSeed): ConverterPreset {
         body: `Bank statements from ${seed.country} follow specific ${seed.currency} decimal and date conventions. This preset automatically configures regional parsing rules and maps dates, references, payees, debits, and credits into clean ${seed.targetSoftware} columns ready for immediate import.`,
       },
       {
-        h2: `DSGVO, GDPR & Audit-Trail Readiness for ${seed.targetSoftware} Teams`,
-        body: `Whether you are a solo founder preparing quarterly VAT returns or a bookkeeping practice reconciling dozens of monthly PDFs, LocalBankPDF keeps raw statements off external infrastructure while giving you verifiable, audit-ready exports in seconds.`,
+        h2: `${seed.region === "eu" ? "DSGVO, GDPR" : seed.region === "uk" ? "UK GDPR" : "Zero-Upload Privacy"} & Audit-Trail Readiness for ${seed.targetSoftware} Teams`,
+        body: `Whether you are a solo founder preparing quarterly tax returns or a bookkeeping practice reconciling dozens of monthly PDFs, LocalBankPDF keeps raw statements off external infrastructure while giving you verifiable, audit-ready exports in seconds.`,
       },
     ],
     faqs: [

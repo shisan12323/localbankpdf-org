@@ -110,3 +110,77 @@ export function PricingPacksClient() {
     </div>
   );
 }
+
+export function DirectCheckoutButton({
+  packId,
+  priceUsd,
+  label,
+  primary = true,
+}: {
+  packId: string;
+  priceUsd: number;
+  label: string;
+  primary?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const handleClick = async () => {
+    setBusy(true);
+    setErr(null);
+    trackFunnelEvent("begin_checkout", { pack_id: packId, value: priceUsd, currency: "USD" });
+    try {
+      const res = await fetch("/api/credits/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packId,
+          returnTo: window.location.pathname || "/pricing",
+          attribution: getAttribution(),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        checkoutUrl?: string | null;
+        error?: string;
+      };
+      if (!res.ok || !data.checkoutUrl) {
+        setErr(data.error || "Unable to open checkout. Please retry.");
+        return;
+      }
+      window.dispatchEvent(new Event("lb-auth-updated"));
+      window.location.href = data.checkoutUrl;
+    } catch {
+      setErr("Network error while opening checkout.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ marginTop: "auto", width: "100%" }}>
+      <button
+        type="button"
+        onClick={() => void handleClick()}
+        disabled={busy}
+        style={{
+          width: "100%",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: 44,
+          borderRadius: 10,
+          border: primary ? "none" : "1px solid #cbd5e1",
+          background: primary ? "#047857" : "#f8fafc",
+          color: primary ? "#fff" : "#0f172a",
+          fontWeight: 700,
+          fontSize: 14,
+          cursor: "pointer",
+        }}
+      >
+        <span>{busy ? "Opening Checkout..." : label}</span>
+      </button>
+      {err && <div style={{ fontSize: 12, color: "#b91c1c", marginTop: 6 }}>{err}</div>}
+    </div>
+  );
+}

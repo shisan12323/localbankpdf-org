@@ -65,7 +65,7 @@ export function SiteHeader({ activeLocale }: { activeLocale?: SupportedLocale })
   return (
     <header className="lb-header">
       <div className="lb-container lb-header-inner">
-        <Link href="/" className="lb-brand">
+        <Link href={detectedLocale === "en" ? "/" : `/${detectedLocale}`} className="lb-brand">
           <img src="/icon.svg" alt="LocalBankPDF" width={28} height={28} />
           <span>LocalBankPDF</span>
           <span className="lb-brand-badge lb-desktop-only">0-UPLOAD</span>

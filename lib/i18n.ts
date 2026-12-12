@@ -162,7 +162,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo abgestimmt (0,00 Differenz)",
     discrepancyLabel: "Saldendifferenz erkannt",
     exportButton: "Buchhaltungsdatei herunterladen",
-    freeTierNote: "Die ersten 15 Buchungszeilen sind sofort kostenlos exportierbar. Einmalige Credit-Packs ohne Abo.",
+    freeTierNote: "Die ersten 3 Buchungszeilen sind sofort kostenlos exportierbar. Einmalige Credit-Packs ohne Abo.",
     sections: [
       {
         heading: "DSGVO-konforme Kontoauszug-Verarbeitung ohne Cloud-Upload",
@@ -444,7 +444,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo avstämt (0,00 differens)",
     discrepancyLabel: "Saldodifferens upptäckt",
     exportButton: "Ladda ner bokföringsfil",
-    freeTierNote: "Första 15 raderna exporteras gratis direkt. Engångspaket med sidkrediter utan prenumeration.",
+    freeTierNote: "Första 3 raderna exporteras gratis direkt. Engångspaket med sidkrediter utan prenumeration.",
     sections: [
       {
         heading: "GDPR-säker bokföring utan att ladda upp kontoutdrag i molnet",
@@ -491,7 +491,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "Saldo avstemt (0,00 avvik)",
     discrepancyLabel: "Saldoavvik oppdaget",
     exportButton: "Last ned regnskapsfil",
-    freeTierNote: "De første 15 linjene eksporteres gratis med én gang. Engangspakker med sidekreditter uten abonnement.",
+    freeTierNote: "De første 3 linjene eksporteres gratis med én gang. Engangspakker med sidekreditter uten abonnement.",
     sections: [
       {
         heading: "Null opplasting til skyen for full GDPR-sikkerhet",
@@ -632,7 +632,7 @@ export const LOCALE_COPY: Record<SupportedLocale, LocaleCopy> = {
     reconciledLabel: "残高検算OK（差額 0.00）",
     discrepancyLabel: "残高の不一致を検出",
     exportButton: "会計ファイルをダウンロード",
-    freeTierNote: "最初の15行は無料で即時ダウンロード可能。買い切りクレジットパックで全行・一括変換に対応。",
+    freeTierNote: "最初の3行は無料で即時ダウンロード可能。買い切りクレジットパックで全行・一括変換に対応。",
     sections: [
       {
         heading: "外部サーバーに送信しない完全ローカル解析",

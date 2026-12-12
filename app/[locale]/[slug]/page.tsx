@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { DirectCheckoutButton } from "@/components/PricingPacksClient";
 import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { CONVERTER_PRESETS } from "@/lib/converter-presets";
 import {
@@ -171,6 +172,7 @@ export default async function EuLocalizedConverterPage({
       initialFormat={item.defaultFormat}
       initialSampleText={item.sampleText}
       initialSampleLabel={item.sampleLabel}
+      locale={item.locale}
       labels={{
         zeroUploadBadge: localeCopy.zeroUploadBadge,
         dropzoneTitle: localeCopy.dropzoneTitle,
@@ -700,7 +702,7 @@ export default async function EuLocalizedConverterPage({
 
       {heroSection}
 
-      <SaasConversionShowcase />
+      <SaasConversionShowcase locale={item.locale} privacyBadge="EU GDPR" />
 
       {orderedMiddleSections}
 
@@ -737,24 +739,17 @@ export default async function EuLocalizedConverterPage({
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--lb-ink-muted)" }}>{pack.summary}</p>
-              <Link
-                href="/pricing"
-                style={{
-                  marginTop: "auto",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minHeight: 44,
-                  borderRadius: 10,
-                  background: "#047857",
-                  color: "#fff",
-                  textDecoration: "none",
-                  fontWeight: 700,
-                  fontSize: 14,
-                }}
-              >
-                <span>{item.pricingCtaPrefix} {pack.name}</span>
-              </Link>
+              <ul style={{ margin: "4px 0 12px", paddingLeft: 18, display: "grid", gap: 6, fontSize: 13, color: "var(--lb-ink)" }}>
+                {pack.features.slice(0, 3).map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <DirectCheckoutButton
+                packId={pack.id}
+                priceUsd={pack.priceUsd}
+                label={`${item.pricingCtaPrefix} ${pack.name} ($${pack.priceUsd})`}
+                primary={pack.badge === "Most Popular"}
+              />
             </article>
           ))}
         </div>

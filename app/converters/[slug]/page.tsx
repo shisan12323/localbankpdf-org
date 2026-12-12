@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BankConverterStudio } from "@/components/BankConverterStudio";
+import { DirectCheckoutButton } from "@/components/PricingPacksClient";
 import { SaasConversionShowcase } from "@/components/SaasConversionShowcase";
 import { GovTaxCalloutBanner } from "@/components/GovTaxCalloutBanner";
 import { getAccountingComplianceProfile } from "@/lib/country-accounting-compliance";
@@ -714,21 +715,21 @@ export default async function ConverterPresetPage({
 
       {heroSection}
 
-      <SaasConversionShowcase />
+      <SaasConversionShowcase privacyBadge={rich.privacyFramework} />
 
       {orderedMiddleSections}
 
       {/* Verified Reconciliation & Import Fit (Zero Fabricated Testimonials) */}
       <section className="lb-section">
-        <h2 className="lb-section-title">Verified Accounting &amp; Reconciliation Fit for {rich.coreKeyword}</h2>
+        <h2 className="lb-section-title">{rich.reviewsHeading}</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(270px, 100%), 1fr))", gap: 18 }}>
-          {rich.reviews.map((r, idx) => (
+          {rich.workflowSpecs.map((r, idx) => (
             <article key={r.context} className="lb-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <span className="lb-badge-ok" style={{ alignSelf: "flex-start" }}>
                 Import Check #{idx + 1} · {r.context}
               </span>
               <p style={{ margin: 0, fontSize: 14, color: "var(--lb-ink)", lineHeight: 1.65 }}>
-                Built for <strong>{r.role}</strong> workflows — reconciles every running balance locally with <code>Δ 0.00</code> math verification before export.
+                <strong>{r.role}:</strong> {r.summary}
               </p>
               <div style={{ marginTop: "auto", paddingTop: 10, borderTop: "1px solid #e2e8f0", fontSize: 12.5, color: "#047857", fontWeight: 700 }}>
                 ✓ Zero-Upload Browser Parsing · 7-Day Guarantee
@@ -769,24 +770,12 @@ export default async function ConverterPresetPage({
               <ul style={{ margin: "4px 0 12px", paddingLeft: 18, display: "grid", gap: 6, fontSize: 13.5, color: "var(--lb-ink)" }}>
                 {pack.features.map((f) => <li key={f}>{f}</li>)}
               </ul>
-              <Link
-                href="/pricing"
-                style={{
-                  marginTop: "auto",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minHeight: 44,
-                  borderRadius: 10,
-                  background: "#047857",
-                  color: "#fff",
-                  textDecoration: "none",
-                  fontWeight: 700,
-                  fontSize: 14,
-                }}
-              >
-                <span>Choose {pack.name}</span>
-              </Link>
+              <DirectCheckoutButton
+                packId={pack.id}
+                priceUsd={pack.priceUsd}
+                label={`Unlock ${pack.name} — $${pack.priceUsd}`}
+                primary={pack.badge === "Most Popular"}
+              />
             </article>
           ))}
         </div>

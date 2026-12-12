@@ -15,6 +15,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
+  response.headers.set("Content-Language", siteLocale);
 
   if (
     host.endsWith(".workers.dev") ||

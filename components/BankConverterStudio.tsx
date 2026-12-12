@@ -35,6 +35,7 @@ interface StudioProps {
   initialFormat?: ExportFormatId;
   initialSampleText?: string;
   initialSampleLabel?: string;
+  locale?: string;
   labels?: {
     zeroUploadBadge?: string;
     dropzoneTitle?: string;
@@ -49,6 +50,31 @@ interface StudioProps {
   };
 }
 
+const STUDIO_ACTION_LOCALE: Record<
+  string,
+  {
+    vaultBar: string;
+    localPill: string;
+    formatLabel: string;
+    unlockRows: (n: number, c: number) => string;
+    exportFree: (k: number) => string;
+    curtainCta: (n: number) => string;
+  }
+> = {
+  de: { vaultBar: "0 Bytes hochgeladen · Lokale Engine", localPill: "100 % lokaler RAM-Parser · Entwurf gespeichert", formatLabel: "Buchhaltungs-Exportformat", unlockRows: (n, c) => `Alle ${n} Zeilen freischalten (${c} Credit)`, exportFree: (k) => `Gratis exportieren (Erste ${k} Zeilen)`, curtainCta: (n) => `Alle ${n} geprüften Zeilen freischalten — Einmalig $19 →` },
+  fr: { vaultBar: "0 octet envoyé · Moteur local", localPill: "Analyse RAM 100 % locale · Brouillon sauvegardé", formatLabel: "Format d'export comptable", unlockRows: (n, c) => `Débloquer les ${n} lignes (${c} Crédit)`, exportFree: (k) => `Export gratuit (${k} premières lignes)`, curtainCta: (n) => `Débloquer les ${n} lignes vérifiées — 19 $ une fois →` },
+  es: { vaultBar: "0 bytes subidos · Motor local", localPill: "Lectura RAM 100 % local · Borrador guardado", formatLabel: "Formato de exportación contable", unlockRows: (n, c) => `Desbloquear ${n} filas (${c} Crédito)`, exportFree: (k) => `Exportar gratis (${k} primeras filas)`, curtainCta: (n) => `Desbloquear las ${n} filas verificadas — $19 único →` },
+  nl: { vaultBar: "0 bytes geüpload · Lokale engine", localPill: "100 % lokale RAM-verwerking · Concept opgeslagen", formatLabel: "Boekhoudkundig exportformaat", unlockRows: (n, c) => `Alle ${n} regels ontgrendelen (${c} Credit)`, exportFree: (k) => `Gratis exporteren (Eerste ${k} regels)`, curtainCta: (n) => `Alle ${n} gecontroleerde regels ontgrendelen — $19 eenmalig →` },
+  pl: { vaultBar: "0 bajtów wysyłki · Silnik lokalny", localPill: "100 % lokalnie w RAM · Szkic zapisany", formatLabel: "Format eksportu księgowego", unlockRows: (n, c) => `Odblokuj wszystkie ${n} wierszy (${c} Kredyt)`, exportFree: (k) => `Eksport darmowy (Pierwsze ${k} wiersze)`, curtainCta: (n) => `Odblokuj wszystkie ${n} zweryfikowanych wierszy — $19 raz →` },
+  it: { vaultBar: "0 byte caricati · Motore locale", localPill: "Elaborazione RAM 100 % locale · Bozza salvata", formatLabel: "Formato di esportazione contabile", unlockRows: (n, c) => `Sblocca tutte le ${n} righe (${c} Credito)`, exportFree: (k) => `Esporta gratis (Prime ${k} righe)`, curtainCta: (n) => `Sblocca tutte le ${n} righe verificate — $19 una tantum →` },
+  sv: { vaultBar: "0 byte uppladdade · Lokal motor", localPill: "100 % lokal RAM-tolkning · Utkast sparat", formatLabel: "Bokföringsformat för export", unlockRows: (n, c) => `Lås upp alla ${n} rader (${c} Kredit)`, exportFree: (k) => `Exportera gratis (Första ${k} raderna)`, curtainCta: (n) => `Lås upp alla ${n} verifierade rader — $19 engångsköp →` },
+  nb: { vaultBar: "0 byte lastet opp · Lokal motor", localPill: "100 % lokal RAM-lesing · Utkast lagret", formatLabel: "Regnskapsformat for eksport", unlockRows: (n, c) => `Lås opp alle ${n} linjer (${c} Kreditt)`, exportFree: (k) => `Eksporter gratis (Første ${k} linjer)`, curtainCta: (n) => `Lås opp alle ${n} verifiserte linjer — $19 engangs →` },
+  da: { vaultBar: "0 bytes uploadet · Lokal motor", localPill: "100 % lokal RAM-parsing · Udkast gemt", formatLabel: "Bogføringsformat til eksport", unlockRows: (n, c) => `Lås alle ${n} rækker op (${c} Kredit)`, exportFree: (k) => `Eksporter gratis (Første ${k} rækker)`, curtainCta: (n) => `Lås alle ${n} verificerede rækker op — $19 engangskøb →` },
+  fi: { vaultBar: "0 tavua ladattu · Paikallinen moottori", localPill: "100 % paikallinen RAM-jäsennys · Luonnos tallennettu", formatLabel: "Kirjanpidon vientimuoto", unlockRows: (n, c) => `Avaa kaikki ${n} riviä (${c} Krediitti)`, exportFree: (k) => `Vie ilmaiseksi (Ensimmäiset ${k} riviä)`, curtainCta: (n) => `Avaa kaikki ${n} tarkistetut rivit — $19 kertaostos →` },
+  ja: { vaultBar: "0バイト送信 · ブラウザローカル処理", localPill: "100% ローカルRAM解析 · 自動保存済み", formatLabel: "会計ソフト出力形式", unlockRows: (n, c) => `全${n}行を出力 (${c}クレジット)`, exportFree: (k) => `無料テスト出力 (最初の${k}行)`, curtainCta: (n) => `検証済み全${n}行をアンロック — 買い切り$19 →` },
+  pt: { vaultBar: "0 bytes enviados · Motor local", localPill: "Leitura RAM 100 % local · Rascunho salvo", formatLabel: "Formato de exportação contábil", unlockRows: (n, c) => `Desbloquear todas as ${n} linhas (${c} Crédito)`, exportFree: (k) => `Exportar grátis (${k} primeiras linhas)`, curtainCta: (n) => `Desbloquear todas as ${n} linhas verificadas — $19 único →` },
+};
+
 function fmtMoney(n: number | null, currency: string): string {
   if (n === null) return "—";
   if (currency === "JPY") return `¥${Math.round(n).toLocaleString("en-US")}`;
@@ -61,8 +87,10 @@ export function BankConverterStudio({
   initialFormat = "xlsx",
   initialSampleText,
   initialSampleLabel,
+  locale = "en",
   labels,
 }: StudioProps) {
+  const locUi = STUDIO_ACTION_LOCALE[locale];
   const defaultText = initialSampleText || BUILT_IN_SAMPLES[0].text;
   const [inputMode, setInputMode] = useState<"pdf" | "text">("pdf");
   const [rawText, setRawText] = useState<string>(defaultText);
@@ -438,7 +466,7 @@ export function BankConverterStudio({
         <div className="lb-vault-status">
           <span className="lb-vault-dot" aria-hidden="true" />
           <Lock size={13} />
-          <span>0 Bytes Uploaded · Local Engine</span>
+          <span>{labels?.zeroUploadBadge || locUi?.vaultBar || "0 Bytes Uploaded · Local Engine"}</span>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 11.5 }}>
           <span style={{ color: "#6ee7b7" }}>{parsed.regionDetected.toUpperCase()} · {parsed.currency}</span>
@@ -468,7 +496,7 @@ export function BankConverterStudio({
           </div>
           <span className="lb-local-trust-pill">
             <Lock size={13} aria-hidden="true" />
-            <span>100% Local RAM Parsing · Auto-Saved Draft</span>
+            <span>{locUi?.localPill || "100% Local RAM Parsing · Auto-Saved Draft"}</span>
           </span>
         </div>
 
@@ -577,7 +605,7 @@ export function BankConverterStudio({
 
           <div className="lb-field">
             <label htmlFor="lb-format" className="lb-label">
-              Accounting Export Format
+              {locUi?.formatLabel || "Accounting Export Format"}
             </label>
             <select
               id="lb-format"
@@ -602,7 +630,7 @@ export function BankConverterStudio({
                   onClick={() => void handleExport(true)}
                 >
                   <Lock size={15} />
-                  <span>Unlock All {parsed.transactions.length} Rows ({parsed.pageCount} Credit)</span>
+                  <span>{locUi ? locUi.unlockRows(parsed.transactions.length, parsed.pageCount) : `Unlock All ${parsed.transactions.length} Rows (${parsed.pageCount} Credit)`}</span>
                 </button>
                 <button
                   type="button"
@@ -610,7 +638,7 @@ export function BankConverterStudio({
                   onClick={() => void handleExport(false)}
                 >
                   <Download size={15} />
-                  <span>Export Free (First {SITE_CONFIG.freeRowLimit} Rows)</span>
+                  <span>{locUi ? locUi.exportFree(SITE_CONFIG.freeRowLimit) : `Export Free (First ${SITE_CONFIG.freeRowLimit} Rows)`}</span>
                 </button>
               </>
             ) : (
@@ -875,7 +903,7 @@ export function BankConverterStudio({
                 onClick={() => void handleExport(true)}
               >
                 <Lock size={15} />
-                <span>Unlock All {parsed.transactions.length} Verified Rows — One-Time $19 →</span>
+                <span>{locUi ? locUi.curtainCta(parsed.transactions.length) : `Unlock All ${parsed.transactions.length} Verified Rows — One-Time $19 →`}</span>
               </button>
             </div>
           ) : null}

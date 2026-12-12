@@ -46,7 +46,7 @@ export const CREDIT_PACKS: CreditPack[] = [
       "400 full-length statement pages ($0.097/page · never expires)",
       "Multi-file batch PDF parsing & Vision OCR for scanned statements",
       "Auto-detection for EU, US, UK, JP, BR, and multi-currency ledgers",
-      "Zero-upload DSGVO / GDPR local browser privacy architecture",
+      "Zero-upload local browser privacy architecture (GDPR / CCPA / LGPD)",
     ],
   },
   {

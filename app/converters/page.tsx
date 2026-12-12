@@ -4,10 +4,16 @@ import { CONVERTER_PRESETS, getPresetsByCategory } from "@/lib/converter-presets
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: `All Bank Statement PDF to Excel & Accounting Converters — ${SITE_CONFIG.brandName}`,
+  title: `Bank Statement PDF to Excel Converters | ${SITE_CONFIG.brandName}`,
   description:
     "Browse all zero-upload browser bank statement PDF converters: DATEV EXTF, MT940, French FEC, Japan freee & Yayoi CSV, QuickBooks QBO, Xero, and OFX.",
   alternates: { canonical: "/converters" },
+  openGraph: {
+    title: `Bank Statement PDF to Excel Converters | ${SITE_CONFIG.brandName}`,
+    description: "Browse all zero-upload browser bank statement PDF converters for Excel, QuickBooks, Xero, DATEV, FEC, MT940, Tally XML, and OFX.",
+    url: "/converters",
+    images: [{ url: "/og/converters-catalog.png", width: 1200, height: 630, alt: "LocalBankPDF Converter Directory" }],
+  },
 };
 
 export default function ConvertersCatalogPage() {
